@@ -1,0 +1,574 @@
+{
+ "columns": [
+  "backlog",
+  "assigned",
+  "in_progress",
+  "blocked",
+  "review",
+  "done"
+ ],
+ "tasks": [
+  {
+   "id": "9fa952bc-3c6c-433d-9eca-28a23ba7a510",
+   "title": "Initialize repo and CI/CD",
+   "description": "Set up the git repository, configure CI/CD pipelines for automated testing and deployment.",
+   "column": "assigned",
+   "agent": "DevOps",
+   "priority": "high",
+   "dependencies": [],
+   "step": 3,
+   "totalSteps": 3,
+   "blockerType": null,
+   "artifacts": [
+    "artifacts/devops/.github/workflows/ci.yml",
+    "artifacts/devops/README.md"
+   ],
+   "createdAt": "2026-04-07T07:41:57.622Z",
+   "updatedAt": "2026-04-08T02:45:16.285Z"
+  },
+  {
+   "id": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "title": "Design REST API routes",
+   "description": "Design and document all REST API endpoints for the application including authentication, resources, and error handling.",
+   "column": "assigned",
+   "agent": "Backend",
+   "priority": "high",
+   "dependencies": [],
+   "step": 2,
+   "totalSteps": 5,
+   "blockerType": null,
+   "artifacts": [
+    "artifacts/backend/api-routes.md",
+    "artifacts/backend/openapi-spec.yml",
+    "artifacts/backend/c7d938d6-implementation.js",
+    "artifacts/backend/c7d938d6-tests.js"
+   ],
+   "createdAt": "2026-04-07T07:41:57.622Z",
+   "updatedAt": "2026-04-08T09:25:44.613Z",
+   "manuallyPlaced": true
+  },
+  {
+   "id": "eba67c97-b294-41a3-ba0c-ab00cf386099",
+   "title": "Build component library",
+   "description": "Create a reusable React component library with buttons, forms, modals, and layout components.",
+   "column": "assigned",
+   "agent": "Frontend",
+   "priority": "medium",
+   "dependencies": [
+    "9fa952bc-3c6c-433d-9eca-28a23ba7a510"
+   ],
+   "step": 0,
+   "totalSteps": 4,
+   "blockerType": null,
+   "artifacts": [
+    "artifacts/frontend/eba67c97-components.jsx",
+    "artifacts/frontend/eba67c97-styles.css"
+   ],
+   "createdAt": "2026-04-07T07:41:57.622Z",
+   "updatedAt": "2026-04-08T02:45:19.273Z"
+  },
+  {
+   "id": "37057fad-986c-45b5-9de1-fddb0f51d874",
+   "title": "Write auth unit tests",
+   "description": "Write comprehensive unit tests for authentication module including login, logout, token refresh, and password reset.",
+   "column": "assigned",
+   "agent": null,
+   "priority": "medium",
+   "dependencies": [
+    "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31"
+   ],
+   "step": 0,
+   "totalSteps": 2,
+   "blockerType": null,
+   "artifacts": [],
+   "createdAt": "2026-04-07T07:41:57.622Z",
+   "updatedAt": "2026-04-08T02:45:04.627Z"
+  }
+ ],
+ "eventLog": [
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "blocked",
+   "reason": "Integration test failing intermittently - investigating race condition",
+   "artifacts": [],
+   "blockerType": "error",
+   "timestamp": "2026-04-07T08:14:27.644Z",
+   "from": "review"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "review",
+   "reason": "Completed API endpoint implementation for design rest api routes",
+   "artifacts": [
+    "artifacts/backend/c7d938d6-implementation.js",
+    "artifacts/backend/c7d938d6-tests.js"
+   ],
+   "blockerType": null,
+   "timestamp": "2026-04-07T08:14:49.912Z",
+   "from": "blocked"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "37057fad-986c-45b5-9de1-fddb0f51d874",
+   "from": "backlog",
+   "to": "blocked",
+   "timestamp": "2026-04-07T13:23:34.327Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "37057fad-986c-45b5-9de1-fddb0f51d874",
+   "from": "blocked",
+   "to": "backlog",
+   "timestamp": "2026-04-07T13:24:13.380Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "37057fad-986c-45b5-9de1-fddb0f51d874",
+   "from": "backlog",
+   "to": "assigned",
+   "timestamp": "2026-04-08T02:24:52.684Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "37057fad-986c-45b5-9de1-fddb0f51d874",
+   "from": "assigned",
+   "to": "blocked",
+   "timestamp": "2026-04-08T02:25:34.175Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "37057fad-986c-45b5-9de1-fddb0f51d874",
+   "from": "blocked",
+   "to": "blocked",
+   "timestamp": "2026-04-08T02:31:09.483Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "37057fad-986c-45b5-9de1-fddb0f51d874",
+   "from": "blocked",
+   "to": "backlog",
+   "timestamp": "2026-04-08T02:37:12.288Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "37057fad-986c-45b5-9de1-fddb0f51d874",
+   "from": "backlog",
+   "to": "assigned",
+   "timestamp": "2026-04-08T02:44:23.259Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "37057fad-986c-45b5-9de1-fddb0f51d874",
+   "from": "assigned",
+   "to": "blocked",
+   "timestamp": "2026-04-08T02:44:26.803Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "37057fad-986c-45b5-9de1-fddb0f51d874",
+   "from": "blocked",
+   "to": "assigned",
+   "timestamp": "2026-04-08T02:45:04.627Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "from": "review",
+   "to": "assigned",
+   "timestamp": "2026-04-08T02:45:13.344Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "9fa952bc-3c6c-433d-9eca-28a23ba7a510",
+   "from": "done",
+   "to": "assigned",
+   "timestamp": "2026-04-08T02:45:16.285Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "eba67c97-b294-41a3-ba0c-ab00cf386099",
+   "from": "review",
+   "to": "assigned",
+   "timestamp": "2026-04-08T02:45:19.273Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "in_progress",
+   "reason": "Backend agent started working on this task",
+   "artifacts": [],
+   "blockerType": null,
+   "timestamp": "2026-04-08T02:45:21.349Z",
+   "from": "assigned"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "blocked",
+   "reason": "Integration test failing intermittently - investigating race condition",
+   "artifacts": [],
+   "blockerType": "error",
+   "timestamp": "2026-04-08T02:45:23.015Z",
+   "from": "in_progress"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "review",
+   "reason": "Performance optimization completed - 40% improvement achieved",
+   "artifacts": [
+    "artifacts/backend/c7d938d6-implementation.js",
+    "artifacts/backend/c7d938d6-tests.js"
+   ],
+   "blockerType": null,
+   "timestamp": "2026-04-08T02:45:27.079Z",
+   "from": "blocked"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "from": "review",
+   "to": "assigned",
+   "timestamp": "2026-04-08T02:45:41.747Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "in_progress",
+   "reason": "Backend agent started working on this task",
+   "artifacts": [],
+   "blockerType": null,
+   "timestamp": "2026-04-08T02:45:45.304Z",
+   "from": "assigned"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "review",
+   "reason": "Completed API endpoint implementation for design rest api routes",
+   "artifacts": [
+    "artifacts/backend/c7d938d6-implementation.js",
+    "artifacts/backend/c7d938d6-tests.js"
+   ],
+   "blockerType": null,
+   "timestamp": "2026-04-08T02:45:47.820Z",
+   "from": "in_progress"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "from": "review",
+   "to": "assigned",
+   "timestamp": "2026-04-08T02:56:30.105Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "review",
+   "reason": "Completed API endpoint implementation for design rest api routes",
+   "artifacts": [
+    "artifacts/backend/c7d938d6-implementation.js",
+    "artifacts/backend/c7d938d6-tests.js"
+   ],
+   "blockerType": null,
+   "timestamp": "2026-04-08T02:56:35.717Z",
+   "from": "assigned"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "from": "review",
+   "to": "assigned",
+   "timestamp": "2026-04-08T02:56:56.286Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "review",
+   "reason": "Code review feedback addressed and deployed",
+   "artifacts": [],
+   "blockerType": null,
+   "timestamp": "2026-04-08T02:56:59.505Z",
+   "from": "assigned"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "blocked",
+   "reason": "Need architectural decision from tech lead regarding design rest api routes",
+   "artifacts": [],
+   "blockerType": "human",
+   "timestamp": "2026-04-08T02:57:03.049Z",
+   "from": "review"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "from": "blocked",
+   "to": "review",
+   "timestamp": "2026-04-08T02:57:07.504Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "blocked",
+   "reason": "Need architectural decision from tech lead regarding design rest api routes",
+   "artifacts": [],
+   "blockerType": "human",
+   "timestamp": "2026-04-08T02:57:09.178Z",
+   "from": "review"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "from": "blocked",
+   "to": "assigned",
+   "timestamp": "2026-04-08T02:57:11.164Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "in_progress",
+   "reason": "Backend agent started working on this task",
+   "artifacts": [],
+   "blockerType": null,
+   "timestamp": "2026-04-08T02:57:13.231Z",
+   "from": "assigned"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "blocked",
+   "reason": "Database connection pool exhausted - need infrastructure support",
+   "artifacts": [],
+   "blockerType": "tool",
+   "timestamp": "2026-04-08T02:57:15.264Z",
+   "from": "in_progress"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "review",
+   "reason": "Integration tests passed, code merged to main branch",
+   "artifacts": [
+    "artifacts/backend/c7d938d6-implementation.js",
+    "artifacts/backend/c7d938d6-tests.js"
+   ],
+   "blockerType": null,
+   "timestamp": "2026-04-08T02:57:21.847Z",
+   "from": "blocked"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "from": "review",
+   "to": "in_progress",
+   "timestamp": "2026-04-08T03:08:27.338Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "blocked",
+   "reason": "Integration test failing intermittently - investigating race condition",
+   "artifacts": [],
+   "blockerType": "error",
+   "timestamp": "2026-04-08T03:08:32.906Z",
+   "from": "in_progress"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "review",
+   "reason": "Code review feedback addressed and deployed",
+   "artifacts": [
+    "artifacts/backend/c7d938d6-implementation.js",
+    "artifacts/backend/c7d938d6-tests.js"
+   ],
+   "blockerType": null,
+   "timestamp": "2026-04-08T03:08:38.991Z",
+   "from": "blocked"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "review",
+   "reason": "Completed API endpoint implementation for design rest api routes",
+   "artifacts": [
+    "artifacts/backend/c7d938d6-implementation.js",
+    "artifacts/backend/c7d938d6-tests.js"
+   ],
+   "blockerType": null,
+   "timestamp": "2026-04-08T03:08:43.544Z",
+   "from": "review"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "from": "review",
+   "to": "assigned",
+   "timestamp": "2026-04-08T03:09:02.702Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "blocked",
+   "reason": "Database connection pool exhausted - need infrastructure support",
+   "artifacts": [],
+   "blockerType": "tool",
+   "timestamp": "2026-04-08T03:09:06.334Z",
+   "from": "assigned"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "review",
+   "reason": "Code review feedback addressed and deployed",
+   "artifacts": [
+    "artifacts/backend/c7d938d6-implementation.js",
+    "artifacts/backend/c7d938d6-tests.js"
+   ],
+   "blockerType": null,
+   "timestamp": "2026-04-08T03:09:12.913Z",
+   "from": "blocked"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "from": "review",
+   "to": "assigned",
+   "timestamp": "2026-04-08T03:17:30.678Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "blocked",
+   "reason": "Database connection pool exhausted - need infrastructure support",
+   "artifacts": [],
+   "blockerType": "tool",
+   "timestamp": "2026-04-08T03:17:36.811Z",
+   "from": "assigned"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "review",
+   "reason": "Database schema migration finished successfully",
+   "artifacts": [],
+   "blockerType": null,
+   "timestamp": "2026-04-08T03:17:42.889Z",
+   "from": "blocked"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "from": "review",
+   "to": "assigned",
+   "timestamp": "2026-04-08T09:02:50.329Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "review",
+   "reason": "Performance optimization completed - 40% improvement achieved",
+   "artifacts": [
+    "artifacts/backend/c7d938d6-implementation.js",
+    "artifacts/backend/c7d938d6-tests.js"
+   ],
+   "blockerType": null,
+   "timestamp": "2026-04-08T09:15:37.483Z",
+   "from": "assigned"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "blocked",
+   "reason": "Need architectural decision from tech lead regarding design rest api routes",
+   "artifacts": [],
+   "blockerType": "human",
+   "timestamp": "2026-04-08T09:15:41.046Z",
+   "from": "review"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "review",
+   "reason": "Completed API endpoint implementation for design rest api routes",
+   "artifacts": [],
+   "blockerType": null,
+   "timestamp": "2026-04-08T09:15:47.651Z",
+   "from": "blocked"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "from": "review",
+   "to": "assigned",
+   "timestamp": "2026-04-08T09:16:14.663Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "review",
+   "reason": "Integration tests passed, code merged to main branch",
+   "artifacts": [],
+   "blockerType": null,
+   "timestamp": "2026-04-08T09:16:21.158Z",
+   "from": "assigned"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "from": "review",
+   "to": "assigned",
+   "timestamp": "2026-04-08T09:16:37.069Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "Backend",
+   "to": "review",
+   "reason": "Performance optimization completed - 40% improvement achieved",
+   "artifacts": [
+    "artifacts/backend/c7d938d6-implementation.js",
+    "artifacts/backend/c7d938d6-tests.js"
+   ],
+   "blockerType": null,
+   "timestamp": "2026-04-08T09:16:41.449Z",
+   "from": "assigned"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "from": "review",
+   "to": "assigned",
+   "timestamp": "2026-04-08T09:25:44.613Z"
+  }
+ ]
+}

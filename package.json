@@ -1,0 +1,16 @@
+{
+  "name": "ai-agent-kanban",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "reset": "rm -f kanban.json && node index.js"
+  },
+  "dependencies": {
+    "dotenv": "latest",
+    "express": "^4.18.2",
+    "proper-lockfile": "latest",
+    "uuid": "latest"
+  }
+}

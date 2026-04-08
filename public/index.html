@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Agent Kanban</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      min-height: 100vh;
+      color: #fff;
+      padding: 20px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding: 20px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+    }
+    header h1 { font-size: 2.5em; margin-bottom: 8px; background: linear-gradient(90deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .timestamp { color: #888; font-size: 0.9em; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(280px, 1fr));
+      gap: 20px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+    .column {
+      background: rgba(255,255,255,0.03);
+      border-radius: 12px;
+      padding: 15px;
+      min-height: 600px;
+      max-height: calc(100vh - 280px); /* Leave room for header + margins */
+      overflow-y: auto; /* Scroll when more cards fit */
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Custom scrollbar for columns */
+    .column::-webkit-scrollbar {
+      width: 6px;
+    }
+    .column::-webkit-scrollbar-track {
+      background: rgba(255,255,255,0.02);
+    }
+    .column::-webkit-scrollbar-thumb {
+      background: rgba(102, 126, 234, 0.4);
+      border-radius: 3px;
+    }
+    .column::-webkit-scrollbar-thumb:hover {
+      background: rgba(102, 126, 234, 0.6);
+    }
+    .column-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid rgba(255,255,255,0.1);
+      flex-shrink: 0; /* Prevent header from shrinking during scroll */
+    }
+
+    .task-container {
+      flex: 1;
+      overflow-y: auto;
+      min-height: 0; /* Important for nested scrolling */
+    }
+    .column-title {
+      font-size: 1.1em;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .task-count { background: #667eea; padding: 4px 12px; border-radius: 20px; font-size: 0.85em; }
+    .column[data-state="backlog"] .column-title { color: #a0aec0; }
+    .column[data-state="assigned"] .column-title { color: #4fd1c5; }
+    .column[data-state="in_progress"] .column-title { color: #63b3ed; }
+    .column[data-state="blocked"] .column-title { color: #fc8181; }
+    .column[data-state="review"] .column-title { color: #f6ad55; }
+    .column[data-state="done"] .column-title { color: #48bb78; }
+    .task {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      cursor: grab;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid rgba(255,255,255,0.06);
+      position: relative;
+      overflow: hidden;
+    }
+    .task::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .task:hover::before { opacity: 1; }
+    .task:hover {
+      transform: translateY(-4px) scale(1.01);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(99, 102, 241, 0.2);
+      border-color: rgba(99, 102, 241, 0.3);
+    }
+    .task.dragging { opacity: 0.4; cursor: grabbing; transform: rotate(-2px) scale(0.98); }
+    .task.moving {
+      transition: all 0.3s ease;
+      animation: movePulse 0.6s ease-in-out;
+    }
+    @keyframes movePulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(0.98); box-shadow: 0 0 20px rgba(102, 126, 234, 0.4); }
+      100% { transform: scale(1); }
+    }
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .priority {
+      font-size: 1.3em;
+      line-height: 1;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+      transition: transform 0.3s ease;
+    }
+    .task:hover .priority { transform: scale(1.2) rotate(5deg); }
+    .task-title {
+      font-weight: 600;
+      font-size: 1em;
+      flex: 1;
+      margin-left: 12px;
+      word-break: break-word;
+      line-height: 1.4;
+      color: #f1f5f9;
+    }
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 0.78em;
+      color: #94a3b8;
+    }
+    .task-meta span { display: flex; align-items: center; gap: 5px; }
+    .agent-badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.7em;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .task:hover .agent-badge { transform: translateY(-1px); }
+    .agent-Backend { background: linear-gradient(135deg, rgba(99, 179, 237, 0.15), rgba(66, 153, 225, 0.1)); color: #63b3ed; border: 1px solid rgba(99, 179, 237, 0.2); }
+    .agent-Frontend { background: linear-gradient(135deg, rgba(79, 209, 197, 0.15), rgba(56, 189, 176, 0.1)); color: #4fd1c5; border: 1px solid rgba(79, 209, 197, 0.2); }
+    .agent-QA { background: linear-gradient(135deg, rgba(246, 173, 85, 0.15), rgba(234, 179, 8, 0.1)); color: #f6ad55; border: 1px solid rgba(246, 173, 85, 0.2); }
+    .agent-DevOps { background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(124, 58, 237, 0.1)); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.2); }
+    .step-indicator {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 10px;
+      background: rgba(0,0,0,0.2);
+      border-radius: 6px;
+      margin-top: 8px;
+    }
+    .step-bar {
+      width: 12px;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(148, 163, 184, 0.3);
+      transition: all 0.3s ease;
+    }
+    .step-bar.active {
+      background: linear-gradient(90deg, #6366f1, #8b5cf6);
+      box-shadow: 0 0 8px rgba(99, 102, 241, 0.5);
+    }
+    .step-bar.completed {
+      background: rgba(72, 187, 120, 0.6);
+    }
+    .artifacts {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .artifact-badge {
+      font-size: 0.68em;
+      padding: 4px 8px;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(76, 29, 149, 0.1));
+      border-radius: 4px;
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      transition: all 0.2s ease;
+    }
+    .artifact-badge:hover {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(76, 29, 149, 0.15));
+      transform: translateY(-1px);
+    }
+    .events-panel {
+      max-width: 1600px;
+      margin: 30px auto 0;
+      background: rgba(255,255,255,0.03);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .events-panel h3 {
+      margin-bottom: 15px;
+      color: #a0aec0;
+      font-size: 0.9em;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .event-item {
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 6px;
+      font-size: 0.85em;
+      display: flex;
+      gap: 10px;
+    }
+    .event-time { color: #718096; min-width: 80px; }
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #718096;
+      font-style: italic;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .live-indicator {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #48bb78;
+      border-radius: 50%;
+      margin-right: 8px;
+      animation: pulse 2s infinite;
+    }
+    .drop-zone {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      border-radius: 8px;
+      background: rgba(102, 126, 234, 0.1);
+      pointer-events: none;
+      opacity: 0;
+    }
+    .drop-zone.active { opacity: 1; }
+    </style>
+</head>
+<body>
+  <header>
+    <h1>🚀 AI Agent Kanban Board</h1>
+    <div class="timestamp">
+      <span class="live-indicator"></span>
+      Auto-refreshing every 2s • <span id="lastUpdate">Never</span>
+    </div>
+  </header>
+
+  <div class="board" id="board">
+    <!-- Columns generated by JS -->
+  </div>
+
+  <div class="events-panel">
+    <h3>📜 Recent Events</h3>
+    <div id="eventsList"></div>
+  </div>
+
+  <script>
+    const states = ['backlog', 'assigned', 'in_progress', 'blocked', 'review', 'done'];
+    const stateLabels = {
+      backlog: 'Backlog',
+      assigned: 'Assigned',
+      in_progress: 'In Progress',
+      blocked: 'Blocked',
+      review: 'Review',
+      done: 'Done'
+    };
+
+    async function fetchKanban() {
+      const res = await fetch('/api/kanban');
+      return res.json();
+    }
+
+    function formatTime(timestamp) {
+      if (!timestamp) return '';
+      try {
+        const date = new Date(timestamp);
+        return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+      } catch (e) { return ''; }
+    }
+
+    function getPriorityEmoji(priority) {
+      // Handle string priorities from kanban.json
+      if (priority === 'high') return '🔴';
+      if (priority === 'medium') return '🟡';
+      if (priority === 'low') return '⚪';
+      // Fallback for numeric priorities
+      if (typeof priority === 'number' && priority >= 3) return '🔴';
+      if (typeof priority === 'number' && priority >= 2) return '🟡';
+      return '⚪';
+    }
+
+    function renderTask(task) {
+      const agentClass = task.agent ? `agent-${task.agent}` : '';
+      
+      let stepsHtml = '';
+      // Use step/totalSteps fields from kanban.json (not currentStep/steps)
+      if (task.totalSteps && task.step !== undefined) {
+        const progressPercent = Math.round((task.step / task.totalSteps) * 100);
+        stepsHtml = `
+          <div class="step-indicator">
+            ${Array.from({length: task.totalSteps}, (_, i) => 
+              `<span class="step-bar${i < task.step ? ' active' : ''}"></span>`
+            ).join('')}
+            <span style="margin-left: 8px; font-size: 0.7em; color: #94a3b8;">${progressPercent}%</span>
+          </div>
+        `;
+      }
+
+      let artifactsHtml = '';
+      // Handle array format from kanban.json
+      if (task.artifacts && Array.isArray(task.artifacts)) {
+        const fileNames = task.artifacts.slice(0, 3).map(f => f.split('/').pop());
+        artifactsHtml = `
+          <div class="artifacts">
+            ${fileNames.map(f => `<span class="artifact-badge">📄 ${f}</span>`).join('')}
+            ${task.artifacts.length > 3 ? '<span class="artifact-badge">+ ' + (task.artifacts.length - 3) + '</span>' : ''}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="task-header">
+          <span class="priority">${getPriorityEmoji(task.priority)}</span>
+          <strong class="task-title">${escapeHtml(task.title)}</strong>
+        </div>
+        ${artifactsHtml}
+        ${stepsHtml}
+        <div class="task-meta">
+          ${task.agent ? `<span>👤 <span class="agent-badge ${agentClass}">${escapeHtml(task.agent)}</span></span>` : ''}
+          ${task.totalSteps ? `<span>📊 Step ${task.step || 0}/${task.totalSteps}</span>` : ''}
+        </div>
+      `;
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    async function renderBoard() {
+      const data = await fetchKanban();
+      const board = document.getElementById('board');
+      
+      // Sort states to show done last, then alphabetical
+      const sortedStates = [...states].sort((a, b) => {
+        if (a === 'done') return 1;
+        if (b === 'done') return -1;
+        return a.localeCompare(b);
+      });
+
+      board.innerHTML = sortedStates.map(state => {
+        const tasks = data[state] || [];
+        
+        let tasksHtml = '';
+        if (tasks.length === 0) {
+          tasksHtml = '<div class="empty-state">(no tasks)</div>';
+        } else {
+          tasksHtml = tasks.map(task => `
+            <div class="task" draggable="true" data-id="${task.id}" ondragstart="handleDragStart(event)">
+              ${renderTask(task)}
+              <div class="drop-zone"></div>
+            </div>
+          `).join('');
+        }
+
+        return `
+          <div class="column" data-state="${state}" 
+               ondragover="handleDragOver(event)"
+               ondragleave="handleDragLeave(event)"
+               ondrop="handleDrop(event)">
+            <div class="column-header">
+              <span class="column-title">${stateLabels[state]}</span>
+              <span class="task-count">${tasks.length}</span>
+            </div>
+            <div class="task-container">
+              ${tasksHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render events - use eventLog array from kanban.json (not events.recent)
+      const eventsList = document.getElementById('eventsList');
+      if (data.eventLog && Array.isArray(data.eventLog)) {
+        eventsList.innerHTML = data.eventLog.slice(-5).reverse().map(event => {
+          // Format event description based on type
+          let description = '';
+          if (event.type === 'MOVE_CARD') {
+            const fromState = stateLabels[event.from] || event.from;
+            const toState = stateLabels[event.to] || event.to;
+            description = `📝 ${escapeHtml(event.agentName)} moved task from <strong>${fromState}</strong> to <strong>${toState}</strong>`;
+            if (event.reason) {
+              description += `<br><small style="color:#a0aec0;">💬 ${escapeHtml(event.reason)}</small>`;
+            }
+          } else {
+            description = escapeHtml(JSON.stringify(event));
+          }
+          
+          return `
+            <div class="event-item">
+              <span class="event-time">${formatTime(event.timestamp)}</span>
+              <span>${description}</span>
+            </div>
+          `;
+        }).join('');
+      } else {
+        eventsList.innerHTML = '<div style="color:#718096; font-style:italic;">(no recent events)</div>';
+      }
+
+      // Update timestamp
+      document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    // Drag and drop handlers
+    let draggedTaskId = null;
+
+    function handleDragStart(e) {
+      draggedTaskId = e.target.dataset.id;
+      e.target.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      const task = e.target.closest('.task');
+      if (task && !task.classList.contains('dragging')) {
+        const dropZone = task.querySelector('.drop-zone');
+        if (dropZone) dropZone.classList.add('active');
+      }
+    }
+
+    function handleDragLeave(e) {
+      const task = e.target.closest('.task');
+      if (task && !task.classList.contains('dragging')) {
+        const dropZone = task.querySelector('.drop-zone');
+        if (dropZone) dropZone.classList.remove('active');
+      }
+    }
+
+    async function handleDrop(e) {
+      e.preventDefault();
+      
+      // Find target state from column
+      const column = e.target.closest('.column');
+      if (!column || !draggedTaskId) return;
+      
+      const targetState = column.dataset.state;
+      const draggedElement = e.target.closest('.task.dragging') || document.querySelector(`.task[data-id="${draggedTaskId}"]`);
+      
+      try {
+        // Show visual feedback that move is in progress
+        if (draggedElement) {
+          draggedElement.style.opacity = '0.5';
+          draggedElement.classList.add('moving');
+        }
+        
+        const response = await fetch('/api/move', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ taskId: draggedTaskId, state: targetState })
+        });
+        
+        if (response.ok) {
+          // IMMEDIATELY update the UI without waiting for next refresh cycle
+          const data = await fetchKanban();
+          renderBoard();
+          console.log(`[UI] Card moved to ${targetState} - immediate update applied`);
+        }
+      } catch (err) {
+        console.error('Failed to move task:', err);
+      } finally {
+        // Clean up temporary styles
+        if (draggedElement) {
+          draggedElement.style.opacity = '';
+          draggedElement.classList.remove('moving');
+        }
+      }
+    }
+
+    // Clean up drag styles
+    document.addEventListener('dragend', () => {
+      const dragging = document.querySelector('.task.dragging');
+      if (dragging) dragging.classList.remove('dragging');
+      draggedTaskId = null;
+    });
+
+    // Initial render and auto-refresh every 2 seconds
+    renderBoard();
+    setInterval(renderBoard, 2000);
+  </script>
+</body>
+</html>
