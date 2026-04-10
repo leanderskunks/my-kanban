@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <title>AI Agent Kanban</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -24,22 +25,71 @@
     header h1 { font-size: 2.5em; margin-bottom: 8px; background: linear-gradient(90deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .timestamp { color: #888; font-size: 0.9em; }
     .board {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(280px, 1fr));
-      gap: 20px;
-      max-width: 1600px;
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 16px;
+      max-width: 100%;
       margin: 0 auto;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      align-items: flex-start;
     }
+    .board::-webkit-scrollbar { height: 6px; }
+    .board::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+    .board::-webkit-scrollbar-thumb { background: rgba(102,126,234,0.4); border-radius: 3px; }
     .column {
       background: rgba(255,255,255,0.03);
       border-radius: 12px;
       padding: 15px;
-      min-height: 600px;
-      max-height: calc(100vh - 280px); /* Leave room for header + margins */
-      overflow-y: auto; /* Scroll when more cards fit */
+      min-height: 500px;
+      max-height: calc(100vh - 260px);
       display: flex;
       flex-direction: column;
+      flex: 0 0 280px;
+      width: 280px;
+      transition: opacity 0.2s, transform 0.2s;
     }
+    .column.column-dragging { opacity: 0.4; transform: scale(0.97); }
+    .column.column-drag-over { outline: 2px dashed rgba(99,102,241,0.6); outline-offset: -2px; }
+    /* Add-column panel */
+    .add-column-panel {
+      flex: 0 0 220px;
+      width: 220px;
+      min-height: 120px;
+      border-radius: 12px;
+      border: 2px dashed rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      transition: border-color 0.2s;
+    }
+    .add-column-panel:hover { border-color: rgba(99,102,241,0.4); }
+    .add-col-btn {
+      background: none; border: none; color: #64748b; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      font-size: 0.9em; transition: color 0.2s; width: 100%; padding: 8px;
+      border-radius: 8px;
+    }
+    .add-col-btn:hover { color: #a5b4fc; background: rgba(99,102,241,0.08); }
+    .add-col-btn .plus { font-size: 1.8em; line-height: 1; }
+    .add-col-form { width: 100%; }
+    .add-col-input {
+      width: 100%; background: rgba(255,255,255,0.07); border: 1px solid rgba(99,102,241,0.3);
+      border-radius: 8px; color: #f1f5f9; padding: 8px 10px; font-size: 0.88em;
+      outline: none; margin-bottom: 8px;
+    }
+    .add-col-input:focus { border-color: rgba(99,102,241,0.6); }
+    .add-col-actions { display: flex; gap: 6px; }
+    .add-col-actions button {
+      flex: 1; padding: 6px; border-radius: 6px; border: none; cursor: pointer;
+      font-size: 0.8em; font-weight: 600; transition: all 0.2s;
+    }
+    .btn-confirm { background: rgba(99,102,241,0.25); color: #a5b4fc; }
+    .btn-confirm:hover { background: rgba(99,102,241,0.4); }
+    .btn-cancel  { background: rgba(255,255,255,0.07); color: #64748b; }
+    .btn-cancel:hover { background: rgba(255,255,255,0.12); color: #94a3b8; }
 
     /* Custom scrollbar for columns */
     .column::-webkit-scrollbar {
@@ -62,8 +112,23 @@
       margin-bottom: 15px;
       padding-bottom: 10px;
       border-bottom: 2px solid rgba(255,255,255,0.1);
-      flex-shrink: 0; /* Prevent header from shrinking during scroll */
+      flex-shrink: 0;
+      cursor: grab;
+      user-select: none;
     }
+    .column-header:active { cursor: grabbing; }
+    .col-header-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .col-drag-handle { color: #334155; font-size: 1em; flex-shrink: 0; letter-spacing: -1px; transition: color 0.2s; }
+    .column-header:hover .col-drag-handle { color: #64748b; }
+    .col-header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .col-delete-btn {
+      background: none; border: none; color: #334155; cursor: pointer;
+      font-size: 1em; width: 22px; height: 22px; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s; opacity: 0;
+    }
+    .column-header:hover .col-delete-btn { opacity: 1; }
+    .col-delete-btn:hover { background: rgba(252,129,129,0.15); color: #fc8181; }
 
     .task-container {
       flex: 1;
@@ -262,6 +327,361 @@
       opacity: 0;
     }
     .drop-zone.active { opacity: 1; }
+
+    /* Modal overlay */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(99,102,241,0.15);
+      animation: modalIn 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      to   { opacity: 1; transform: none; }
+    }
+    .modal-header {
+      padding: 24px 24px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      flex-shrink: 0;
+    }
+    .modal-header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+    .modal-title {
+      font-size: 1.2em;
+      font-weight: 700;
+      color: #f1f5f9;
+      line-height: 1.4;
+    }
+    .modal-close {
+      background: rgba(255,255,255,0.08);
+      border: none;
+      color: #94a3b8;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.2em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    .modal-close:hover { background: rgba(255,255,255,0.15); color: #fff; }
+    .modal-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .modal-badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.72em;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+    .badge-column-in_progress { background: rgba(99,179,237,0.15); color: #63b3ed; border: 1px solid rgba(99,179,237,0.25); }
+    .badge-column-review      { background: rgba(246,173,85,0.15);  color: #f6ad55; border: 1px solid rgba(246,173,85,0.25); }
+    .badge-column-done        { background: rgba(72,187,120,0.15);  color: #48bb78; border: 1px solid rgba(72,187,120,0.25); }
+    .badge-column-blocked     { background: rgba(252,129,129,0.15); color: #fc8181; border: 1px solid rgba(252,129,129,0.25); }
+    .badge-column-assigned    { background: rgba(79,209,197,0.15);  color: #4fd1c5; border: 1px solid rgba(79,209,197,0.25); }
+    .badge-column-backlog     { background: rgba(160,174,192,0.15); color: #a0aec0; border: 1px solid rgba(160,174,192,0.25); }
+    .modal-body {
+      padding: 20px 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-description {
+      color: #94a3b8;
+      font-size: 0.9em;
+      line-height: 1.6;
+      margin-bottom: 20px;
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 8px;
+      border-left: 3px solid rgba(99,102,241,0.4);
+    }
+    .modal-section-title {
+      font-size: 0.75em;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #64748b;
+      margin-bottom: 12px;
+    }
+    .progress-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .progress-entry {
+      display: flex;
+      gap: 14px;
+      position: relative;
+    }
+    .progress-entry:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      left: 15px;
+      top: 32px;
+      bottom: -4px;
+      width: 2px;
+      background: rgba(99,102,241,0.2);
+    }
+    .progress-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(99,102,241,0.15);
+      border: 2px solid rgba(99,102,241,0.3);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8em;
+      margin-top: 2px;
+      position: relative;
+      z-index: 1;
+    }
+    .progress-dot.agent-Backend  { border-color: rgba(99,179,237,0.5);  background: rgba(99,179,237,0.1);  }
+    .progress-dot.agent-Frontend { border-color: rgba(79,209,197,0.5);  background: rgba(79,209,197,0.1);  }
+    .progress-dot.agent-QA       { border-color: rgba(246,173,85,0.5);  background: rgba(246,173,85,0.1);  }
+    .progress-dot.agent-DevOps   { border-color: rgba(167,139,250,0.5); background: rgba(167,139,250,0.1); }
+    .progress-dot.agent-User     { border-color: rgba(248,113,113,0.5); background: rgba(248,113,113,0.1); }
+    .progress-content {
+      flex: 1;
+      padding: 8px 0 20px;
+    }
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .progress-agent {
+      font-size: 0.72em;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+    .progress-agent.agent-Backend  { color: #63b3ed; }
+    .progress-agent.agent-Frontend { color: #4fd1c5; }
+    .progress-agent.agent-QA       { color: #f6ad55; }
+    .progress-agent.agent-DevOps   { color: #a78bfa; }
+    .progress-agent.agent-User     { color: #f87171; }
+    .progress-time { font-size: 0.7em; color: #475569; }
+    .progress-move {
+      font-size: 0.7em;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .progress-reason {
+      font-size: 0.85em;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-top: 4px;
+    }
+    .progress-artifacts {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .progress-artifact {
+      font-size: 0.66em;
+      padding: 2px 7px;
+      background: rgba(139,92,246,0.12);
+      border: 1px solid rgba(139,92,246,0.2);
+      border-radius: 4px;
+      color: #c4b5fd;
+    }
+    .empty-progress {
+      color: #475569;
+      font-style: italic;
+      font-size: 0.85em;
+      padding: 16px 0;
+    }
+    .modal-artifacts-section {
+      margin-top: 4px;
+    }
+    .modal-artifacts-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .task-clickable { cursor: pointer; }
+
+    /* Markdown rendering inside modal */
+    .modal-markdown { color: #cbd5e1; font-size: 0.88em; line-height: 1.75; }
+    .modal-markdown h1 { display: none; } /* title already shown in modal header */
+    .modal-markdown h2 {
+      font-size: 0.72em; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1.2px; color: #64748b; margin: 22px 0 10px;
+      padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .modal-markdown h3 {
+      font-size: 0.88em; font-weight: 600; color: #94a3b8;
+      margin: 14px 0 4px; padding: 8px 12px;
+      background: rgba(255,255,255,0.03); border-radius: 6px;
+      border-left: 3px solid rgba(99,102,241,0.35);
+    }
+    .modal-markdown strong { color: #e2e8f0; }
+    .modal-markdown p  { margin: 4px 0 8px; color: #94a3b8; }
+    .modal-markdown code {
+      background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.2);
+      border-radius: 4px; padding: 1px 6px;
+      font-family: 'Consolas', 'Fira Code', monospace; font-size: 0.88em; color: #c4b5fd;
+    }
+    .modal-markdown ul { padding-left: 20px; margin: 4px 0 10px; }
+    .modal-markdown li { margin: 3px 0; color: #94a3b8; }
+    .modal-markdown li code { font-size: 0.85em; }
+    .modal-markdown blockquote {
+      border-left: 3px solid rgba(99,102,241,0.3); margin: 8px 0;
+      padding: 6px 14px; color: #64748b; font-style: italic;
+    }
+    /* Style the bold key labels inside progress entries */
+    .modal-markdown h3 + p strong,
+    .modal-markdown h3 ~ p strong { color: #818cf8; margin-right: 4px; }
+
+    /* Add task button at column bottom */
+    .add-task-btn {
+      width: 100%; padding: 8px; margin-top: 8px; border-radius: 8px;
+      border: 1px dashed rgba(255,255,255,0.10); background: none;
+      color: #475569; cursor: pointer; font-size: 0.82em;
+      transition: all 0.2s; flex-shrink: 0;
+    }
+    .add-task-btn:hover { border-color: rgba(99,102,241,0.4); color: #818cf8; background: rgba(99,102,241,0.06); }
+
+    /* Settings button in header */
+    .settings-btn {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+      color: #94a3b8; border-radius: 8px; padding: 7px 14px; cursor: pointer;
+      font-size: 0.85em; font-weight: 500; transition: all 0.2s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .settings-btn:hover { background: rgba(99,102,241,0.15); border-color: rgba(99,102,241,0.35); color: #a5b4fc; }
+
+    /* Settings modal */
+    .settings-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+      z-index: 2000; align-items: center; justify-content: center; padding: 20px;
+    }
+    .settings-overlay.open { display: flex; }
+    .settings-modal {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 1px solid rgba(99,102,241,0.25); border-radius: 16px;
+      width: 100%; max-width: 460px; max-height: 80vh;
+      display: flex; flex-direction: column;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+      animation: modalIn 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .settings-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 24px 16px; border-bottom: 1px solid rgba(255,255,255,0.07); flex-shrink: 0;
+    }
+    .settings-header h2 { font-size: 1.05em; font-weight: 700; color: #f1f5f9; }
+    .settings-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
+    .settings-section-title {
+      font-size: 0.68em; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1.2px; color: #64748b; margin-bottom: 14px;
+    }
+    .agent-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .agent-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07); border-radius: 8px;
+      transition: background 0.2s;
+    }
+    .agent-row:hover { background: rgba(255,255,255,0.07); }
+    .agent-row-name { display: flex; align-items: center; gap: 10px; font-size: 0.9em; color: #e2e8f0; }
+    .agent-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+    .agent-delete-btn {
+      background: none; border: none; color: #475569; cursor: pointer;
+      font-size: 1em; width: 24px; height: 24px; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s; opacity: 0;
+    }
+    .agent-row:hover .agent-delete-btn { opacity: 1; }
+    .agent-delete-btn:hover { background: rgba(252,129,129,0.15); color: #fc8181; }
+    .add-agent-row {
+      display: flex; gap: 8px;
+    }
+    .add-agent-input {
+      flex: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(99,102,241,0.3);
+      border-radius: 8px; color: #f1f5f9; padding: 9px 12px; font-size: 0.88em;
+      outline: none; font-family: inherit; transition: border-color 0.2s;
+    }
+    .add-agent-input:focus { border-color: rgba(99,102,241,0.6); }
+    .add-agent-submit {
+      background: rgba(99,102,241,0.2); border: none; color: #a5b4fc;
+      border-radius: 8px; padding: 9px 16px; cursor: pointer; font-size: 0.85em;
+      font-weight: 600; transition: all 0.2s; white-space: nowrap;
+    }
+    .add-agent-submit:hover { background: rgba(99,102,241,0.35); }
+
+    /* Modal action buttons */
+    .modal-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+    .btn-modal-edit, .btn-modal-delete, .btn-modal-save, .btn-modal-cancel {
+      border: none; border-radius: 8px; padding: 6px 14px; font-size: 0.82em;
+      font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-modal-edit   { background: rgba(99,102,241,0.2);  color: #a5b4fc; }
+    .btn-modal-edit:hover   { background: rgba(99,102,241,0.35); }
+    .btn-modal-delete { background: rgba(252,129,129,0.15); color: #fc8181; }
+    .btn-modal-delete:hover { background: rgba(252,129,129,0.3); }
+    .btn-modal-save   { background: rgba(72,187,120,0.2);   color: #48bb78; }
+    .btn-modal-save:hover   { background: rgba(72,187,120,0.35); }
+    .btn-modal-cancel { background: rgba(255,255,255,0.08); color: #94a3b8; }
+    .btn-modal-cancel:hover { background: rgba(255,255,255,0.15); color: #fff; }
+
+    /* Edit / Create form inside modal */
+    .modal-edit-form { display: flex; flex-direction: column; gap: 16px; }
+    .modal-field label {
+      display: block; font-size: 0.7em; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1px; color: #64748b; margin-bottom: 6px;
+    }
+    .modal-field input, .modal-field textarea, .modal-field select {
+      width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(99,102,241,0.3);
+      border-radius: 8px; color: #f1f5f9; padding: 10px 12px; font-size: 0.9em;
+      outline: none; font-family: inherit; transition: border-color 0.2s, background 0.2s;
+    }
+    .modal-field input:focus, .modal-field textarea:focus, .modal-field select:focus {
+      border-color: rgba(99,102,241,0.6); background: rgba(99,102,241,0.08);
+    }
+    .modal-field textarea { resize: vertical; min-height: 80px; }
+    .modal-field select option { background: #1e293b; }
+    .modal-fields-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    @media (max-width: 520px) { .modal-fields-row { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
@@ -270,8 +690,32 @@
     <div class="timestamp">
       <span class="live-indicator"></span>
       Auto-refreshing every 2s • <span id="lastUpdate">Never</span>
+      &nbsp;&nbsp;
+      <button class="settings-btn" onclick="openSettings()">⚙ Settings</button>
     </div>
   </header>
+
+  <!-- Settings Modal -->
+  <div class="settings-overlay" id="settingsOverlay" onclick="handleSettingsOverlayClick(event)">
+    <div class="settings-modal">
+      <div class="settings-header">
+        <h2>⚙ Settings</h2>
+        <button class="modal-close" onclick="closeSettings()">✕</button>
+      </div>
+      <div class="settings-body">
+        <div class="settings-section-title">Agents</div>
+        <div class="agent-list" id="agentList">
+          <!-- populated by JS -->
+        </div>
+        <div class="add-agent-row">
+          <input class="add-agent-input" id="addAgentInput" type="text"
+                 placeholder="New agent name..."
+                 onkeydown="handleAddAgentKey(event)">
+          <button class="add-agent-submit" onclick="addAgent()">Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div class="board" id="board">
     <!-- Columns generated by JS -->
@@ -282,16 +726,71 @@
     <div id="eventsList"></div>
   </div>
 
+  <!-- Card Progress Modal -->
+  <div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <div class="modal-header-top">
+          <div class="modal-title" id="modalTitle"></div>
+          <div class="modal-actions" id="modalActions"></div>
+          <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-badges" id="modalBadges"></div>
+      </div>
+      <div class="modal-body">
+        <!-- View mode -->
+        <div id="modalViewPane">
+          <div class="modal-markdown" id="modalMarkdown"></div>
+        </div>
+        <!-- Edit / Create mode -->
+        <div id="modalEditPane" style="display:none">
+          <div class="modal-edit-form">
+            <div class="modal-field">
+              <label>Title</label>
+              <input type="text" id="editTitle" placeholder="Task title">
+            </div>
+            <div class="modal-field">
+              <label>Description</label>
+              <textarea id="editDescription" rows="4" placeholder="Describe this task..."></textarea>
+            </div>
+            <div class="modal-fields-row">
+              <div class="modal-field">
+                <label>Priority</label>
+                <select id="editPriority">
+                  <option value="high">High</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+              <div class="modal-field">
+                <label>Agent</label>
+                <select id="editAgent">
+                  <!-- populated dynamically from currentAgents -->
+                </select>
+              </div>
+              <div class="modal-field">
+                <label>Column</label>
+                <select id="editColumn"></select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const states = ['backlog', 'assigned', 'in_progress', 'blocked', 'review', 'done'];
-    const stateLabels = {
-      backlog: 'Backlog',
-      assigned: 'Assigned',
-      in_progress: 'In Progress',
-      blocked: 'Blocked',
-      review: 'Review',
-      done: 'Done'
-    };
+    // Derive a human label from a column ID: "in_progress" → "In Progress"
+    function colLabel(id) {
+      return (id || '').split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+    }
+
+    // Kept for backward compat in event log rendering
+    function stateLabel(id) { return colLabel(id); }
+
+    // Track current column order and agent list from the server
+    let currentColumns = [];
+    let currentAgents  = [];
 
     async function fetchKanban() {
       const res = await fetch('/api/kanban');
@@ -370,153 +869,594 @@
     async function renderBoard() {
       const data = await fetchKanban();
       const board = document.getElementById('board');
-      
-      // Sort states to show done last, then alphabetical
-      const sortedStates = [...states].sort((a, b) => {
-        if (a === 'done') return 1;
-        if (b === 'done') return -1;
-        return a.localeCompare(b);
-      });
 
-      board.innerHTML = sortedStates.map(state => {
+      // Sync agents from server
+      if (data.agents && data.agents.length) currentAgents = data.agents;
+
+      // Use server-provided column order
+      currentColumns = data.columns && data.columns.length ? data.columns : currentColumns;
+      const orderedStates = currentColumns;
+
+      board.innerHTML = orderedStates.map(state => {
         const tasks = data[state] || [];
-        
-        let tasksHtml = '';
-        if (tasks.length === 0) {
-          tasksHtml = '<div class="empty-state">(no tasks)</div>';
-        } else {
-          tasksHtml = tasks.map(task => `
-            <div class="task" draggable="true" data-id="${task.id}" ondragstart="handleDragStart(event)">
-              ${renderTask(task)}
-              <div class="drop-zone"></div>
-            </div>
-          `).join('');
-        }
+        const tasksHtml = tasks.length === 0
+          ? '<div class="empty-state">(no tasks)</div>'
+          : tasks.map(task => `
+              <div class="task task-clickable" draggable="true" data-id="${task.id}"
+                   ondragstart="handleCardDragStart(event)"
+                   onclick="handleTaskClick(event, '${task.id}')">
+                ${renderTask(task)}
+                <div class="drop-zone"></div>
+              </div>`).join('');
 
         return `
-          <div class="column" data-state="${state}" 
+          <div class="column" data-state="${state}"
                ondragover="handleDragOver(event)"
                ondragleave="handleDragLeave(event)"
                ondrop="handleDrop(event)">
-            <div class="column-header">
-              <span class="column-title">${stateLabels[state]}</span>
-              <span class="task-count">${tasks.length}</span>
+            <div class="column-header" draggable="true" ondragstart="handleColumnDragStart(event)">
+              <div class="col-header-left">
+                <span class="col-drag-handle">⠿⠿</span>
+                <span class="column-title">${colLabel(state)}</span>
+              </div>
+              <div class="col-header-right">
+                <span class="task-count">${tasks.length}</span>
+                <button class="col-delete-btn" title="Delete column"
+                        onclick="deleteColumn(event,'${state}')">✕</button>
+              </div>
             </div>
-            <div class="task-container">
-              ${tasksHtml}
-            </div>
-          </div>
-        `;
+            <div class="task-container">${tasksHtml}</div>
+            <button class="add-task-btn" onclick="showCreateTask('${state}')">+ Add task</button>
+          </div>`;
       }).join('');
 
-      // Render events - use eventLog array from kanban.json (not events.recent)
+      // Add-column panel at the end
+      board.insertAdjacentHTML('beforeend', `
+        <div class="add-column-panel" id="addColPanel">
+          <button class="add-col-btn" id="addColBtn" onclick="showAddColForm()">
+            <span class="plus">+</span>
+            <span>Add Column</span>
+          </button>
+          <div class="add-col-form" id="addColForm" style="display:none">
+            <input class="add-col-input" id="addColInput" type="text"
+                   placeholder="Column name..."
+                   onkeydown="handleAddColKey(event)">
+            <div class="add-col-actions">
+              <button class="btn-confirm" onclick="addColumn()">Add</button>
+              <button class="btn-cancel"  onclick="hideAddColForm()">Cancel</button>
+            </div>
+          </div>
+        </div>`);
+
+      // Render events
       const eventsList = document.getElementById('eventsList');
       if (data.eventLog && Array.isArray(data.eventLog)) {
         eventsList.innerHTML = data.eventLog.slice(-5).reverse().map(event => {
-          // Format event description based on type
           let description = '';
           if (event.type === 'MOVE_CARD') {
-            const fromState = stateLabels[event.from] || event.from;
-            const toState = stateLabels[event.to] || event.to;
-            description = `📝 ${escapeHtml(event.agentName)} moved task from <strong>${fromState}</strong> to <strong>${toState}</strong>`;
-            if (event.reason) {
-              description += `<br><small style="color:#a0aec0;">💬 ${escapeHtml(event.reason)}</small>`;
-            }
+            description = `📝 ${escapeHtml(event.agentName || 'System')} moved from <strong>${colLabel(event.from)}</strong> to <strong>${colLabel(event.to)}</strong>`;
+            if (event.reason) description += `<br><small style="color:#a0aec0;">💬 ${escapeHtml(event.reason)}</small>`;
           } else {
             description = escapeHtml(JSON.stringify(event));
           }
-          
-          return `
-            <div class="event-item">
-              <span class="event-time">${formatTime(event.timestamp)}</span>
-              <span>${description}</span>
-            </div>
-          `;
+          return `<div class="event-item"><span class="event-time">${formatTime(event.timestamp)}</span><span>${description}</span></div>`;
         }).join('');
       } else {
-        eventsList.innerHTML = '<div style="color:#718096; font-style:italic;">(no recent events)</div>';
+        eventsList.innerHTML = '<div style="color:#718096;font-style:italic;">(no recent events)</div>';
       }
 
-      // Update timestamp
       document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
     }
 
-    // Drag and drop handlers
-    let draggedTaskId = null;
+    // ─── Drag & Drop ──────────────────────────────────────────────────────────
+    // Single source of truth for what's being dragged
+    let currentDrag = null; // { type: 'card'|'column', id: string }
 
-    function handleDragStart(e) {
-      draggedTaskId = e.target.dataset.id;
-      e.target.classList.add('dragging');
+    function handleCardDragStart(e) {
+      const card = e.target.closest('.task');
+      if (!card) return;
+      e.stopPropagation(); // prevent column drag from also firing
+      currentDrag = { type: 'card', id: card.dataset.id };
+      card.classList.add('dragging');
       e.dataTransfer.effectAllowed = 'move';
+    }
+
+    function handleColumnDragStart(e) {
+      const col = e.currentTarget.closest('.column');
+      if (!col) return;
+      currentDrag = { type: 'column', id: col.dataset.state };
+      col.classList.add('column-dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', col.dataset.state);
     }
 
     function handleDragOver(e) {
       e.preventDefault();
-      const task = e.target.closest('.task');
-      if (task && !task.classList.contains('dragging')) {
-        const dropZone = task.querySelector('.drop-zone');
-        if (dropZone) dropZone.classList.add('active');
+      if (!currentDrag) return;
+      if (currentDrag.type === 'card') {
+        const task = e.target.closest('.task');
+        if (task && !task.classList.contains('dragging')) {
+          task.querySelector('.drop-zone')?.classList.add('active');
+        }
+      } else if (currentDrag.type === 'column') {
+        const col = e.target.closest('.column');
+        if (col && col.dataset.state !== currentDrag.id) col.classList.add('column-drag-over');
       }
     }
 
     function handleDragLeave(e) {
-      const task = e.target.closest('.task');
-      if (task && !task.classList.contains('dragging')) {
-        const dropZone = task.querySelector('.drop-zone');
-        if (dropZone) dropZone.classList.remove('active');
+      if (!currentDrag) return;
+      if (currentDrag.type === 'card') {
+        const task = e.target.closest('.task');
+        if (task) task.querySelector('.drop-zone')?.classList.remove('active');
+      } else if (currentDrag.type === 'column') {
+        const col = e.target.closest('.column');
+        if (col) col.classList.remove('column-drag-over');
       }
     }
 
     async function handleDrop(e) {
       e.preventDefault();
-      
-      // Find target state from column
-      const column = e.target.closest('.column');
-      if (!column || !draggedTaskId) return;
-      
-      const targetState = column.dataset.state;
-      const draggedElement = e.target.closest('.task.dragging') || document.querySelector(`.task[data-id="${draggedTaskId}"]`);
-      
+      if (!currentDrag) return;
+      const targetCol = e.target.closest('.column');
+      if (!targetCol) return;
+
+      if (currentDrag.type === 'card') {
+        const taskId    = currentDrag.id;
+        const targetState = targetCol.dataset.state;
+        const draggedEl = document.querySelector(`.task[data-id="${taskId}"]`);
+        try {
+          if (draggedEl) { draggedEl.style.opacity = '0.5'; draggedEl.classList.add('moving'); }
+          const res = await fetch('/api/move', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ taskId, state: targetState })
+          });
+          if (res.ok) {
+            const sp = saveScrollPositions();
+            await renderBoard();
+            restoreScrollPositions(sp);
+            const sr = await fetch('/api/status');
+            if (sr.ok) lastStatus = await sr.json();
+          }
+        } catch (err) { console.error('Card move failed:', err); }
+        finally {
+          if (draggedEl) { draggedEl.style.opacity = ''; draggedEl.classList.remove('moving'); }
+        }
+
+      } else if (currentDrag.type === 'column') {
+        const fromId = currentDrag.id;
+        const toId   = targetCol.dataset.state;
+        if (fromId !== toId) {
+          const cols = [...currentColumns];
+          const fi = cols.indexOf(fromId), ti = cols.indexOf(toId);
+          if (fi !== -1 && ti !== -1) {
+            cols.splice(fi, 1);
+            cols.splice(cols.indexOf(toId), 0, fromId);
+            const res = await fetch('/api/columns/order', {
+              method: 'PUT', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ columns: cols })
+            });
+            if (res.ok) {
+              const sp = saveScrollPositions();
+              await renderBoard();
+              restoreScrollPositions(sp);
+              const sr = await fetch('/api/status');
+              if (sr.ok) lastStatus = await sr.json();
+            }
+          }
+        }
+      }
+
+      // Cleanup
+      document.querySelectorAll('.column-drag-over').forEach(c => c.classList.remove('column-drag-over'));
+      document.querySelectorAll('.column-dragging').forEach(c => c.classList.remove('column-dragging'));
+      currentDrag = null;
+    }
+
+    document.addEventListener('dragend', () => {
+      document.querySelectorAll('.task.dragging').forEach(el => el.classList.remove('dragging'));
+      document.querySelectorAll('.column-drag-over').forEach(el => el.classList.remove('column-drag-over'));
+      document.querySelectorAll('.column-dragging').forEach(el => el.classList.remove('column-dragging'));
+      document.querySelectorAll('.drop-zone.active').forEach(el => el.classList.remove('active'));
+      currentDrag = null;
+    });
+
+    // ─── Column management ────────────────────────────────────────────────────
+
+    function showAddColForm() {
+      document.getElementById('addColBtn').style.display  = 'none';
+      document.getElementById('addColForm').style.display = '';
+      setTimeout(() => document.getElementById('addColInput')?.focus(), 50);
+    }
+    function hideAddColForm() {
+      document.getElementById('addColBtn').style.display  = '';
+      document.getElementById('addColForm').style.display = 'none';
+      const inp = document.getElementById('addColInput');
+      if (inp) inp.value = '';
+    }
+    function handleAddColKey(e) {
+      if (e.key === 'Enter')  addColumn();
+      if (e.key === 'Escape') hideAddColForm();
+    }
+
+    async function addColumn() {
+      const inp = document.getElementById('addColInput');
+      const label = inp ? inp.value.trim() : '';
+      if (!label) return;
       try {
-        // Show visual feedback that move is in progress
-        if (draggedElement) {
-          draggedElement.style.opacity = '0.5';
-          draggedElement.classList.add('moving');
-        }
-        
-        const response = await fetch('/api/move', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ taskId: draggedTaskId, state: targetState })
+        const res = await fetch('/api/columns', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ label })
         });
-        
-        if (response.ok) {
-          // IMMEDIATELY update the UI without waiting for next refresh cycle
-          const data = await fetchKanban();
-          renderBoard();
-          console.log(`[UI] Card moved to ${targetState} - immediate update applied`);
-        }
-      } catch (err) {
-        console.error('Failed to move task:', err);
-      } finally {
-        // Clean up temporary styles
-        if (draggedElement) {
-          draggedElement.style.opacity = '';
-          draggedElement.classList.remove('moving');
-        }
+        const data = await res.json();
+        if (!res.ok) { alert(data.error || 'Failed to add column'); return; }
+        const sp = saveScrollPositions();
+        await renderBoard();
+        restoreScrollPositions(sp);
+        const sr = await fetch('/api/status');
+        if (sr.ok) lastStatus = await sr.json();
+      } catch (err) { console.error('Add column failed:', err); }
+    }
+
+    async function deleteColumn(e, colId) {
+      e.stopPropagation(); // don't trigger column drag
+      const col = document.querySelector(`.column[data-state="${colId}"]`);
+      const taskCount = col ? col.querySelectorAll('.task').length : 0;
+      const msg = taskCount > 0
+        ? `Delete "${colLabel(colId)}"? ${taskCount} task(s) will move to the first available column.`
+        : `Delete column "${colLabel(colId)}"?`;
+      if (!confirm(msg)) return;
+      try {
+        const res = await fetch(`/api/columns/${colId}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!res.ok) { alert(data.error || 'Failed to delete column'); return; }
+        const sp = saveScrollPositions();
+        await renderBoard();
+        restoreScrollPositions(sp);
+        const sr = await fetch('/api/status');
+        if (sr.ok) lastStatus = await sr.json();
+      } catch (err) { console.error('Delete column failed:', err); }
+    }
+
+    // ─── Card Progress Modal ───────────────────────────────────────────────
+
+    let currentTaskId  = null;
+    let currentTask    = null;
+    let modalMode      = 'view'; // 'view' | 'edit' | 'create'
+
+    function setModalMode(mode) {
+      modalMode = mode;
+      document.getElementById('modalViewPane').style.display = mode === 'view' ? '' : 'none';
+      document.getElementById('modalEditPane').style.display = mode !== 'view' ? '' : 'none';
+      document.getElementById('modalBadges').style.display   = mode === 'view' ? '' : 'none';
+
+      if (mode === 'view') {
+        document.getElementById('modalActions').innerHTML = `
+          <button class="btn-modal-edit"   onclick="switchToEdit()">Edit</button>
+          <button class="btn-modal-delete" onclick="deleteCurrentTask()">Delete</button>
+        `;
+      } else {
+        const saveLabel = mode === 'create' ? 'Create' : 'Save';
+        document.getElementById('modalActions').innerHTML = `
+          <button class="btn-modal-save"   onclick="saveTaskEdit()">${saveLabel}</button>
+          <button class="btn-modal-cancel" onclick="cancelEdit()">Cancel</button>
+        `;
       }
     }
 
-    // Clean up drag styles
-    document.addEventListener('dragend', () => {
-      const dragging = document.querySelector('.task.dragging');
-      if (dragging) dragging.classList.remove('dragging');
-      draggedTaskId = null;
+    function populateEditColumn(selectedCol) {
+      const sel = document.getElementById('editColumn');
+      sel.innerHTML = currentColumns.map(c =>
+        `<option value="${c}"${c === selectedCol ? ' selected' : ''}>${colLabel(c)}</option>`
+      ).join('');
+    }
+
+    function populateEditAgent(selectedAgent) {
+      const sel = document.getElementById('editAgent');
+      sel.innerHTML = `<option value="">Unassigned</option>` +
+        currentAgents.map(a =>
+          `<option value="${escapeHtml(a)}"${a === selectedAgent ? ' selected' : ''}>${escapeHtml(a)}</option>`
+        ).join('');
+    }
+
+    function switchToEdit() {
+      if (!currentTask) return;
+      document.getElementById('editTitle').value       = currentTask.title || '';
+      document.getElementById('editDescription').value = currentTask.description || '';
+      document.getElementById('editPriority').value    = currentTask.priority || 'medium';
+      populateEditAgent(currentTask.agent || '');
+      populateEditColumn(currentTask.column);
+      document.getElementById('modalTitle').textContent = 'Edit Task';
+      setModalMode('edit');
+    }
+
+    function showCreateTask(column) {
+      currentTaskId = null;
+      currentTask   = null;
+      document.getElementById('editTitle').value       = '';
+      document.getElementById('editDescription').value = '';
+      document.getElementById('editPriority').value    = 'medium';
+      populateEditAgent('');
+      populateEditColumn(column);
+      document.getElementById('modalTitle').textContent = 'New Task';
+      document.getElementById('modalBadges').innerHTML  = '';
+      setModalMode('create');
+      document.getElementById('modalOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => document.getElementById('editTitle')?.focus(), 50);
+    }
+
+    function cancelEdit() {
+      if (modalMode === 'create') {
+        closeModal();
+      } else {
+        renderModal(currentTask);
+        setModalMode('view');
+      }
+    }
+
+    async function saveTaskEdit() {
+      const title = document.getElementById('editTitle').value.trim();
+      if (!title) { alert('Title is required'); return; }
+
+      const body = {
+        title,
+        description: document.getElementById('editDescription').value,
+        priority:    document.getElementById('editPriority').value,
+        agent:       document.getElementById('editAgent').value || null,
+        column:      document.getElementById('editColumn').value,
+      };
+
+      try {
+        let res;
+        if (modalMode === 'create') {
+          res = await fetch('/api/tasks', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+        } else {
+          res = await fetch(`/api/task/${currentTaskId}`, {
+            method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+        }
+        const data = await res.json();
+        if (!res.ok) { alert(data.error || 'Failed to save task'); return; }
+
+        const sp = saveScrollPositions();
+        await renderBoard();
+        restoreScrollPositions(sp);
+        const sr = await fetch('/api/status');
+        if (sr.ok) lastStatus = await sr.json();
+
+        if (modalMode === 'create') {
+          closeModal();
+        } else {
+          currentTask = data.task;
+          renderModal(currentTask);
+          setModalMode('view');
+        }
+      } catch (err) {
+        console.error('Save task failed:', err);
+        alert('Failed to save task');
+      }
+    }
+
+    async function deleteCurrentTask() {
+      if (!currentTaskId || !currentTask) return;
+      if (!confirm(`Delete "${currentTask.title}"? This cannot be undone.`)) return;
+      try {
+        const res = await fetch(`/api/task/${currentTaskId}`, { method: 'DELETE' });
+        if (!res.ok) { const d = await res.json(); alert(d.error || 'Failed to delete'); return; }
+        closeModal();
+        const sp = saveScrollPositions();
+        await renderBoard();
+        restoreScrollPositions(sp);
+        const sr = await fetch('/api/status');
+        if (sr.ok) lastStatus = await sr.json();
+      } catch (err) { console.error('Delete task failed:', err); }
+    }
+
+    async function handleTaskClick(e, taskId) {
+      // Ignore clicks that are part of a drag
+      if (currentDrag) return;
+      // Don't open if user clicked the drop-zone pseudo-element area
+      if (e.target.classList.contains('drop-zone')) return;
+      e.stopPropagation();
+      await openModal(taskId);
+    }
+
+    async function openModal(taskId) {
+      try {
+        const res = await fetch(`/api/task/${taskId}`);
+        if (!res.ok) return;
+        const task = await res.json();
+        currentTaskId = taskId;
+        currentTask   = task;
+        renderModal(task);
+        setModalMode('view');
+        document.getElementById('modalOverlay').classList.add('open');
+        document.body.style.overflow = 'hidden';
+      } catch (err) {
+        console.error('Failed to load task:', err);
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+      currentTaskId = null;
+      currentTask   = null;
+    }
+
+    function handleOverlayClick(e) {
+      if (e.target === document.getElementById('modalOverlay')) closeModal();
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
     });
 
-    // Initial render and auto-refresh every 2 seconds
+    function agentDotIcon(agent) {
+      const icons = { Backend: '⚙', Frontend: '🎨', QA: '✅', DevOps: '🔧', User: '👤', System: '🤖' };
+      return icons[agent] || '●';
+    }
+
+    function formatFullTime(ts) {
+      if (!ts) return '';
+      try {
+        return new Date(ts).toLocaleString('en-US', {
+          month: 'short', day: 'numeric',
+          hour: '2-digit', minute: '2-digit', second: '2-digit'
+        });
+      } catch { return ts; }
+    }
+
+    function renderModal(task) {
+      document.getElementById('modalTitle').textContent = task.title;
+
+      // Badges
+      const label      = colLabel(task.column);
+      const agentClass = task.agent ? `agent-${task.agent}` : '';
+      document.getElementById('modalBadges').innerHTML = `
+        <span class="modal-badge badge-column-${task.column}">${label}</span>
+        ${task.agent ? `<span class="modal-badge ${agentClass}" style="background:transparent;border:1px solid currentColor;opacity:0.85;">${escapeHtml(task.agent)}</span>` : ''}
+        <span style="font-size:0.78em;color:#64748b;">${getPriorityEmoji(task.priority)} ${(task.priority||'').toUpperCase()}</span>
+        ${task.totalSteps ? `<span style="font-size:0.78em;color:#64748b;">Step ${task.step||0}/${task.totalSteps}</span>` : ''}
+      `;
+
+      // Render the markdown file content
+      const mdEl = document.getElementById('modalMarkdown');
+      if (task.markdownContent) {
+        mdEl.innerHTML = marked.parse(task.markdownContent);
+      } else {
+        mdEl.innerHTML = '<p style="color:#475569;font-style:italic;padding:16px 0;">No progress file found for this task.</p>';
+      }
+    }
+
+    // ─── Change-driven refresh ─────────────────────────────────────────────
+    // Poll /api/status every 2s — only re-render when data actually changed.
+    // This prevents scroll positions from resetting when nothing has changed.
+
+    let lastStatus = { lastUpdated: 0, eventCount: 0 };
+
+    function saveScrollPositions() {
+      const positions = {};
+      document.querySelectorAll('.column[data-state]').forEach(col => {
+        positions[col.dataset.state] = col.scrollTop;
+      });
+      return positions;
+    }
+
+    function restoreScrollPositions(positions) {
+      document.querySelectorAll('.column[data-state]').forEach(col => {
+        const saved = positions[col.dataset.state];
+        if (saved != null) col.scrollTop = saved;
+      });
+    }
+
+    async function checkAndRefresh() {
+      try {
+        const res = await fetch('/api/status');
+        if (!res.ok) return;
+        const status = await res.json();
+
+        const changed = status.lastUpdated !== lastStatus.lastUpdated ||
+                        status.eventCount  !== lastStatus.eventCount;
+
+        if (changed) {
+          lastStatus = status;
+          const scrollPositions = saveScrollPositions();
+          await renderBoard();
+          restoreScrollPositions(scrollPositions);
+        }
+      } catch (err) {
+        // Network blip — skip silently
+      }
+    }
+
+    // Initial render, then poll for changes
     renderBoard();
-    setInterval(renderBoard, 2000);
+    setInterval(checkAndRefresh, 2000);
+
+    // ─── Settings Modal ────────────────────────────────────────────────────────
+
+    // Agent dot colours (cycles through a small palette for unknown agents)
+    const AGENT_COLORS = ['#63b3ed','#4fd1c5','#f6ad55','#a78bfa','#f87171','#68d391','#f9a8d4','#fbbf24'];
+    function agentColor(name) {
+      let h = 0;
+      for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+      return AGENT_COLORS[h % AGENT_COLORS.length];
+    }
+
+    function renderAgentList(agents) {
+      const list = document.getElementById('agentList');
+      if (!list) return;
+      list.innerHTML = agents.map(name => `
+        <div class="agent-row">
+          <div class="agent-row-name">
+            <span class="agent-dot" style="background:${agentColor(name)}"></span>
+            ${escapeHtml(name)}
+          </div>
+          <button class="agent-delete-btn" title="Remove agent"
+                  onclick="deleteAgent('${escapeHtml(name)}')">✕</button>
+        </div>
+      `).join('');
+    }
+
+    async function openSettings() {
+      const res = await fetch('/api/agents');
+      if (!res.ok) return;
+      const { agents } = await res.json();
+      currentAgents = agents;
+      renderAgentList(agents);
+      document.getElementById('addAgentInput').value = '';
+      document.getElementById('settingsOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeSettings() {
+      document.getElementById('settingsOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function handleSettingsOverlayClick(e) {
+      if (e.target === document.getElementById('settingsOverlay')) closeSettings();
+    }
+
+    function handleAddAgentKey(e) {
+      if (e.key === 'Enter')  addAgent();
+      if (e.key === 'Escape') closeSettings();
+    }
+
+    async function addAgent() {
+      const inp  = document.getElementById('addAgentInput');
+      const name = inp ? inp.value.trim() : '';
+      if (!name) return;
+      try {
+        const res = await fetch('/api/agents', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name })
+        });
+        const data = await res.json();
+        if (!res.ok) { alert(data.error || 'Failed to add agent'); return; }
+        currentAgents = data.agents;
+        renderAgentList(data.agents);
+        inp.value = '';
+        inp.focus();
+      } catch (err) { console.error('Add agent failed:', err); }
+    }
+
+    async function deleteAgent(name) {
+      if (!confirm(`Remove agent "${name}"?`)) return;
+      try {
+        const res = await fetch(`/api/agents/${encodeURIComponent(name)}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!res.ok) { alert(data.error || 'Failed to remove agent'); return; }
+        currentAgents = data.agents;
+        renderAgentList(data.agents);
+      } catch (err) { console.error('Delete agent failed:', err); }
+    }
   </script>
 </body>
 </html>

@@ -9,6 +9,8 @@ import Orchestrator from './orchestrator.js';
 import Agent from './agent.js';
 import { renderBoard } from './display.js';
 import { readKanban, writeKanban } from './filelock.js';
+import { v4 as uuidv4 } from 'uuid';
+import { initTaskFile, appendProgress, readTaskFile, updateTaskFile, deleteTaskFile } from './taskfiles.js';
 
 // Get __dirname for ES modules
 const __filename = fileURLToPath(import.meta.url);
@@ -111,6 +113,12 @@ app.get('/api/kanban', async (req, res) => {
       });
     }
     
+    // Include ordered columns array so the UI knows the display order
+    transformed.columns = data.columns || [];
+
+    // Include agents list
+    transformed.agents = data.agents || ['Backend', 'Frontend', 'QA', 'DevOps'];
+
     // Copy over event log (use both names for compatibility)
     if (data.eventLog) {
       transformed.events = { recent: data.eventLog };
@@ -132,12 +140,11 @@ app.post('/api/move', async (req, res) => {
       return res.status(400).json({ error: 'Missing taskId or state' });
     }
 
-    const validStates = ['backlog', 'assigned', 'in_progress', 'blocked', 'review', 'done'];
+    const kanban = readKanban();
+    const validStates = kanban.columns || [];
     if (!validStates.includes(state)) {
       return res.status(400).json({ error: 'Invalid state. Must be one of: ' + validStates.join(', ') });
     }
-
-    const kanban = readKanban();
     let sourceState = null;
 
     // Find the task in flat tasks array (kanban.json stores data as {tasks: [...], columns: [...]})
@@ -163,8 +170,10 @@ app.post('/api/move', async (req, res) => {
     kanban.eventLog.push({
       type: 'MOVE_CARD',
       taskId,
+      agentName: 'User',
       from: sourceState,
       to: state,
+      reason: `Manually moved from ${sourceState} to ${state}`,
       timestamp: now
     });
 
@@ -173,12 +182,344 @@ app.post('/api/move', async (req, res) => {
       kanban.eventLog = kanban.eventLog.slice(-50);
     }
 
+    // Append to the task's markdown file (user move)
+    appendProgress(kanban.tasks[taskIndex].id, {
+      timestamp: now,
+      agent: 'User',
+      from: sourceState,
+      to: state,
+      reason: `Manually moved from ${sourceState} to ${state}`,
+      artifacts: [],
+      blockerType: null
+    });
+
     await writeKanban(kanban);
     
     console.log(`[API] Moved task "${kanban.tasks[taskIndex].title}" from ${sourceState} to ${state}`);
     res.json({ success: true, sourceState, targetState: state });
   } catch (err) {
     console.error('[API Error]', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// API: Lightweight status check — frontend polls this to detect changes without fetching full board
+app.get('/api/status', (req, res) => {
+  try {
+    const data = readKanban();
+    if (!data) return res.status(500).json({ error: 'Failed to read kanban data' });
+    // Use the latest updatedAt across all tasks + event count as a cheap change fingerprint
+    let lastUpdated = 0;
+    for (const task of data.tasks || []) {
+      const t = task.updatedAt ? new Date(task.updatedAt).getTime() : 0;
+      if (t > lastUpdated) lastUpdated = t;
+    }
+    res.json({ lastUpdated, eventCount: (data.eventLog || []).length });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// API: Get a single task with full progress log (for AI agents)
+app.get('/api/task/:id', (req, res) => {
+  try {
+    const data = readKanban();
+    if (!data) return res.status(500).json({ error: 'Failed to read kanban data' });
+    const task = data.tasks.find(t => t.id === req.params.id);
+    if (!task) return res.status(404).json({ error: 'Task not found' });
+    const markdownContent = readTaskFile(req.params.id);
+    res.json({ ...task, markdownContent });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// API: Get all in-progress cards with full progress log (for AI dev agents)
+app.get('/api/in-progress', (req, res) => {
+  try {
+    const data = readKanban();
+    if (!data) return res.status(500).json({ error: 'Failed to read kanban data' });
+    const tasks = data.tasks.filter(t => t.column === 'in_progress');
+    res.json(tasks);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// API: Get all review cards with full progress log (for QA agent to see what dev did)
+app.get('/api/review', (req, res) => {
+  try {
+    const data = readKanban();
+    if (!data) return res.status(500).json({ error: 'Failed to read kanban data' });
+    const tasks = data.tasks.filter(t => t.column === 'review');
+    res.json(tasks);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// API: Add a progress note to a task (for AI agents to document work without moving the card)
+app.post('/api/task/:id/progress', async (req, res) => {
+  try {
+    const { agent, reason, artifacts, blockerType } = req.body;
+    if (!reason) return res.status(400).json({ error: 'Missing reason' });
+
+    const kanban = readKanban();
+    if (!kanban) return res.status(500).json({ error: 'Failed to read kanban data' });
+
+    const task = kanban.tasks.find(t => t.id === req.params.id);
+    if (!task) return res.status(404).json({ error: 'Task not found' });
+
+    const entry = {
+      timestamp: new Date().toISOString(),
+      agent: agent || 'System',
+      from: task.column,
+      to: task.column,
+      reason,
+      artifacts: artifacts || [],
+      blockerType: blockerType || null
+    };
+    task.updatedAt = entry.timestamp;
+
+    appendProgress(task.id, entry);
+
+    await writeKanban(kanban);
+    const markdownContent = readTaskFile(task.id);
+    res.json({ success: true, markdownContent });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// API: Get agents list
+app.get('/api/agents', (req, res) => {
+  try {
+    const data = readKanban();
+    res.json({ agents: data.agents || ['Backend', 'Frontend', 'QA', 'DevOps'] });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// API: Add an agent
+app.post('/api/agents', async (req, res) => {
+  try {
+    const { name } = req.body;
+    if (!name || !name.trim()) return res.status(400).json({ error: 'Missing name' });
+    const agentName = name.trim();
+    const kanban = readKanban();
+    if (!kanban.agents) kanban.agents = ['Backend', 'Frontend', 'QA', 'DevOps'];
+    if (kanban.agents.includes(agentName)) return res.status(409).json({ error: `Agent "${agentName}" already exists` });
+    kanban.agents.push(agentName);
+    await writeKanban(kanban);
+    console.log(`[API] Added agent "${agentName}"`);
+    res.json({ success: true, agents: kanban.agents });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// API: Delete an agent
+app.delete('/api/agents/:name', async (req, res) => {
+  try {
+    const { name } = req.params;
+    const kanban = readKanban();
+    if (!kanban.agents) kanban.agents = ['Backend', 'Frontend', 'QA', 'DevOps'];
+    if (!kanban.agents.includes(name)) return res.status(404).json({ error: 'Agent not found' });
+    kanban.agents = kanban.agents.filter(a => a !== name);
+    await writeKanban(kanban);
+    console.log(`[API] Deleted agent "${name}"`);
+    res.json({ success: true, agents: kanban.agents });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// API: Add a new column
+app.post('/api/columns', async (req, res) => {
+  try {
+    const { label } = req.body;
+    if (!label || !label.trim()) return res.status(400).json({ error: 'Missing label' });
+    const id = label.trim().toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
+    if (!id) return res.status(400).json({ error: 'Invalid label — use letters, numbers, or spaces' });
+
+    const kanban = readKanban();
+    if (kanban.columns.includes(id)) return res.status(409).json({ error: `Column "${id}" already exists` });
+
+    // Insert before "done" if it exists, otherwise append
+    const doneIdx = kanban.columns.indexOf('done');
+    if (doneIdx !== -1) kanban.columns.splice(doneIdx, 0, id);
+    else kanban.columns.push(id);
+
+    await writeKanban(kanban);
+    res.json({ success: true, id, columns: kanban.columns });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// API: Delete a column (tasks are moved to backlog)
+app.delete('/api/columns/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const kanban = readKanban();
+    if (!kanban.columns.includes(id)) return res.status(404).json({ error: 'Column not found' });
+    if (kanban.columns.length <= 1) return res.status(400).json({ error: 'Cannot delete the last column' });
+
+    // Move orphaned tasks to backlog (or first remaining column)
+    const fallback = kanban.columns.find(c => c !== id) || 'backlog';
+    let moved = 0;
+    for (const task of kanban.tasks) {
+      if (task.column === id) { task.column = fallback; task.updatedAt = new Date().toISOString(); moved++; }
+    }
+
+    kanban.columns = kanban.columns.filter(c => c !== id);
+    await writeKanban(kanban);
+    res.json({ success: true, columns: kanban.columns, tasksMoved: moved, movedTo: fallback });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// API: Create a new task
+app.post('/api/tasks', async (req, res) => {
+  try {
+    const { title, description, priority, agent, column } = req.body;
+    if (!title || !title.trim()) return res.status(400).json({ error: 'Missing title' });
+
+    const kanban = readKanban();
+    const targetColumn = column && kanban.columns.includes(column) ? column : (kanban.columns[0] || 'backlog');
+
+    const task = {
+      id: uuidv4(),
+      title: title.trim(),
+      description: description || '',
+      column: targetColumn,
+      agent: agent || null,
+      priority: priority || 'medium',
+      dependencies: [],
+      step: 0,
+      totalSteps: 0,
+      blockerType: null,
+      artifacts: [],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      manuallyPlaced: true
+    };
+
+    kanban.tasks.push(task);
+    if (!kanban.eventLog) kanban.eventLog = [];
+    kanban.eventLog.push({
+      type: 'MOVE_CARD',
+      taskId: task.id,
+      agentName: 'User',
+      from: null,
+      to: targetColumn,
+      reason: `Task created: ${task.title}`,
+      timestamp: task.createdAt
+    });
+    if (kanban.eventLog.length > 50) kanban.eventLog = kanban.eventLog.slice(-50);
+
+    initTaskFile(task);
+    await writeKanban(kanban);
+    console.log(`[API] Created task "${task.title}" in ${targetColumn}`);
+    res.json({ success: true, task });
+  } catch (err) {
+    console.error('[API Error]', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// API: Update task metadata (title, description, priority, agent, column)
+app.patch('/api/task/:id', async (req, res) => {
+  try {
+    const kanban = readKanban();
+    const taskIndex = kanban.tasks.findIndex(t => t.id === req.params.id);
+    if (taskIndex === -1) return res.status(404).json({ error: 'Task not found' });
+
+    const task = kanban.tasks[taskIndex];
+    const { title, description, priority, agent, column } = req.body;
+
+    if (title !== undefined) task.title = title.trim();
+    if (description !== undefined) task.description = description;
+    if (priority !== undefined) task.priority = priority;
+    if (agent !== undefined) task.agent = agent || null;
+    if (column !== undefined && kanban.columns.includes(column)) {
+      const fromCol = task.column;
+      task.column = column;
+      task.manuallyPlaced = true;
+      if (fromCol !== column) {
+        if (!kanban.eventLog) kanban.eventLog = [];
+        const now = new Date().toISOString();
+        kanban.eventLog.push({
+          type: 'MOVE_CARD',
+          taskId: task.id,
+          agentName: 'User',
+          from: fromCol,
+          to: column,
+          reason: `Moved to ${column} via edit`,
+          timestamp: now
+        });
+        if (kanban.eventLog.length > 50) kanban.eventLog = kanban.eventLog.slice(-50);
+      }
+    }
+    task.updatedAt = new Date().toISOString();
+
+    updateTaskFile(task);
+    await writeKanban(kanban);
+    console.log(`[API] Updated task "${task.title}"`);
+    const markdownContent = readTaskFile(task.id);
+    res.json({ success: true, task: { ...task, markdownContent } });
+  } catch (err) {
+    console.error('[API Error]', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// API: Delete a task
+app.delete('/api/task/:id', async (req, res) => {
+  try {
+    const kanban = readKanban();
+    const taskIndex = kanban.tasks.findIndex(t => t.id === req.params.id);
+    if (taskIndex === -1) return res.status(404).json({ error: 'Task not found' });
+
+    const [task] = kanban.tasks.splice(taskIndex, 1);
+    deleteTaskFile(task.id);
+
+    if (!kanban.eventLog) kanban.eventLog = [];
+    kanban.eventLog.push({
+      type: 'DELETE_CARD',
+      taskId: task.id,
+      agentName: 'User',
+      reason: `Task deleted: ${task.title}`,
+      timestamp: new Date().toISOString()
+    });
+    if (kanban.eventLog.length > 50) kanban.eventLog = kanban.eventLog.slice(-50);
+
+    await writeKanban(kanban);
+    console.log(`[API] Deleted task "${task.title}"`);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('[API Error]', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// API: Reorder columns
+app.put('/api/columns/order', async (req, res) => {
+  try {
+    const { columns } = req.body;
+    if (!Array.isArray(columns)) return res.status(400).json({ error: 'columns must be an array' });
+
+    const kanban = readKanban();
+    if (columns.length !== kanban.columns.length || !columns.every(c => kanban.columns.includes(c))) {
+      return res.status(400).json({ error: 'Column set does not match existing columns' });
+    }
+
+    kanban.columns = columns;
+    await writeKanban(kanban);
+    res.json({ success: true, columns: kanban.columns });
+  } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });

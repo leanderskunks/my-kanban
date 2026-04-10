@@ -5,7 +5,8 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 import { readKanban, writeKanban } from './filelock.js';
-import { gitCommit } from './git.js';
+import { gitCommit } from './git-utils.js';
+import { initTaskFile, appendProgress, updateArtifacts } from './taskfiles.js';
 
 class Orchestrator {
   constructor() {
@@ -43,6 +44,10 @@ class Orchestrator {
             totalSteps: 3,
             blockerType: null,
             artifacts: ["artifacts/devops/.github/workflows/ci.yml", "artifacts/devops/README.md"],
+            progressLog: [
+              { timestamp: now, agent: "DevOps", from: "backlog", to: "in_progress", reason: "DevOps agent started working on this task", artifacts: [], blockerType: null },
+              { timestamp: now, agent: "DevOps", from: "in_progress", to: "done", reason: "CI/CD pipeline configured and repo initialized successfully", artifacts: ["artifacts/devops/.github/workflows/ci.yml", "artifacts/devops/README.md"], blockerType: null }
+            ],
             createdAt: now,
             updatedAt: now
           },
@@ -58,6 +63,11 @@ class Orchestrator {
             totalSteps: 5,
             blockerType: null,
             artifacts: ["artifacts/backend/api-routes.md", "artifacts/backend/openapi-spec.yml"],
+            progressLog: [
+              { timestamp: now, agent: "Backend", from: "backlog", to: "in_progress", reason: "Backend agent started working on this task", artifacts: [], blockerType: null },
+              { timestamp: now, agent: "Backend", from: "in_progress", to: "in_progress", reason: "Drafted initial API route structure — /auth, /users, /resources endpoints defined", artifacts: ["artifacts/backend/api-routes.md"], blockerType: null },
+              { timestamp: now, agent: "Backend", from: "in_progress", to: "in_progress", reason: "OpenAPI spec scaffolded with request/response schemas", artifacts: ["artifacts/backend/openapi-spec.yml"], blockerType: null }
+            ],
             createdAt: now,
             updatedAt: now
           },
@@ -73,6 +83,9 @@ class Orchestrator {
             totalSteps: 4,
             blockerType: null,
             artifacts: [],
+            progressLog: [
+              { timestamp: now, agent: "Frontend", from: "backlog", to: "assigned", reason: "Assigned to Frontend agent — waiting for CI/CD to be ready", artifacts: [], blockerType: null }
+            ],
             createdAt: now,
             updatedAt: now
           },
@@ -88,6 +101,7 @@ class Orchestrator {
             totalSteps: 2,
             blockerType: null,
             artifacts: [],
+            progressLog: [],
             createdAt: now,
             updatedAt: now
           }
@@ -95,11 +109,30 @@ class Orchestrator {
         eventLog: []
       };
       
+      // Create markdown files first (uses progressLog for initial content)
+      for (const task of seedData.tasks) {
+        initTaskFile(task);
+      }
+
+      // Strip progressLog before persisting — kanban.json stays lean
+      const persistData = {
+        ...seedData,
+        tasks: seedData.tasks.map(({ progressLog, ...t }) => t)
+      };
+
       // Direct write for initial seed - no lock contention yet
-      fs.writeFileSync(kanbanPath, JSON.stringify(seedData, null, 2), 'utf8');
-      console.log('✓ Initial kanban.json created successfully');
-      
+      fs.writeFileSync(kanbanPath, JSON.stringify(persistData, null, 2), 'utf8');
+      console.log('✓ Initial kanban.json and task markdown files created');
+
       gitCommit('initial: seed kanban board with 4 tasks');
+    }
+
+    // Always ensure markdown files exist for all current tasks (idempotent)
+    const existing = readKanban();
+    if (existing && existing.tasks) {
+      for (const task of existing.tasks) {
+        initTaskFile(task);
+      }
     }
   }
 
@@ -191,7 +224,7 @@ class Orchestrator {
     task.column = event.to;
     task.agent = event.agentName;
     task.blockerType = event.blockerType || null;
-    
+
     if (event.artifacts && Array.isArray(event.artifacts)) {
       for (const artifact of event.artifacts) {
         if (!task.artifacts.includes(artifact)) {
@@ -199,8 +232,23 @@ class Orchestrator {
         }
       }
     }
-    
-    task.updatedAt = new Date().toISOString();
+
+    const moveTimestamp = new Date().toISOString();
+    task.updatedAt = moveTimestamp;
+
+    // Append progress entry to the task's markdown file
+    appendProgress(task.id, {
+      timestamp: moveTimestamp,
+      agent: event.agentName || 'System',
+      from: originalColumn,
+      to: event.to,
+      reason: event.reason || '',
+      artifacts: event.artifacts || [],
+      blockerType: event.blockerType || null
+    });
+    if (event.artifacts && event.artifacts.length > 0) {
+      updateArtifacts(task.id, task.artifacts);
+    }
     
     // Add event to log
     const eventRecord = {
