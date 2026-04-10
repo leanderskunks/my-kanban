@@ -1,240 +1,117 @@
 {
  "columns": [
   "backlog",
-  "assigned",
+  "design",
+  "sprint",
   "in_progress",
   "blocked",
   "review",
-  "test"
+  "done"
  ],
  "agents": [
-  "Backend",
-  "Frontend",
   "QA",
-  "DevOps"
+  "Dev",
+  "ProjectManager"
  ],
  "tasks": [
   {
-   "id": "9fa952bc-3c6c-433d-9eca-28a23ba7a510",
-   "title": "Initialize repo and CI/CD",
-   "description": "Set up the git repository, configure CI/CD pipelines for automated testing and deployment.",
-   "column": "assigned",
-   "agent": "DevOps",
+   "id": "5dddf6c8-c95f-497f-8bdd-2a7b3d14ad4f",
+   "title": "Web Chatbox for agents",
+   "description": "decide on what plan to do for the web chatbox for ai agents, use this kanban to make cards or tasks and assign them to the proper ai agents inside this kanban",
+   "column": "done",
+   "agent": "ProjectManager",
    "priority": "high",
    "dependencies": [],
-   "step": 3,
-   "totalSteps": 3,
-   "blockerType": null,
-   "artifacts": [
-    "artifacts/devops/.github/workflows/ci.yml",
-    "artifacts/devops/README.md"
-   ],
-   "createdAt": "2026-04-07T07:41:57.622Z",
-   "updatedAt": "2026-04-10T05:35:18.280Z",
-   "manuallyPlaced": true
-  },
-  {
-   "id": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
-   "title": "Design REST API routes",
-   "description": "Design and document all REST API endpoints for the application including authentication, resources, and error handling.",
-   "column": "blocked",
-   "agent": "Backend",
-   "priority": "high",
-   "dependencies": [],
-   "step": 2,
-   "totalSteps": 5,
-   "blockerType": null,
-   "artifacts": [
-    "artifacts/backend/api-routes.md",
-    "artifacts/backend/openapi-spec.yml",
-    "artifacts/backend/c7d938d6-implementation.js",
-    "artifacts/backend/c7d938d6-tests.js"
-   ],
-   "createdAt": "2026-04-07T07:41:57.622Z",
-   "updatedAt": "2026-04-10T07:42:56.810Z",
-   "manuallyPlaced": true
-  },
-  {
-   "id": "eba67c97-b294-41a3-ba0c-ab00cf386099",
-   "title": "Build component library",
-   "description": "Create a reusable React component library with buttons, forms, modals, and layout components.",
-   "column": "assigned",
-   "agent": "Frontend",
-   "priority": "medium",
-   "dependencies": [
-    "9fa952bc-3c6c-433d-9eca-28a23ba7a510"
-   ],
    "step": 0,
-   "totalSteps": 4,
-   "blockerType": null,
-   "artifacts": [
-    "artifacts/frontend/eba67c97-components.jsx",
-    "artifacts/frontend/eba67c97-styles.css"
-   ],
-   "createdAt": "2026-04-07T07:41:57.622Z",
-   "updatedAt": "2026-04-10T07:51:03.797Z",
-   "manuallyPlaced": true
-  },
-  {
-   "id": "37057fad-986c-45b5-9de1-fddb0f51d874",
-   "title": "Write auth unit tests",
-   "description": "Write comprehensive unit tests for authentication module including login, logout, token refresh, and password reset.",
-   "column": "in_progress",
-   "agent": null,
-   "priority": "medium",
-   "dependencies": [
-    "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31"
-   ],
-   "step": 0,
-   "totalSteps": 2,
+   "totalSteps": 0,
    "blockerType": null,
    "artifacts": [],
-   "createdAt": "2026-04-07T07:41:57.622Z",
-   "updatedAt": "2026-04-10T06:43:07.632Z",
+   "createdAt": "2026-04-10T10:16:37.735Z",
+   "updatedAt": "2026-04-10T13:28:20.648Z",
+   "manuallyPlaced": true
+  },
+  {
+   "id": "d984b9b8-b1c4-4915-a901-05c110fc276e",
+   "title": "Frontend: Web Chatbox UI",
+   "description": "Design and implement the chat interface layout, message display area, input field, agent selection dropdown. Use responsive design for mobile compatibility.",
+   "column": "done",
+   "agent": "Dev",
+   "priority": "medium",
+   "dependencies": [],
+   "step": 0,
+   "totalSteps": 0,
+   "blockerType": null,
+   "artifacts": [],
+   "createdAt": "2026-04-10T12:18:49.922Z",
+   "updatedAt": "2026-04-10T15:37:00.593Z",
+   "manuallyPlaced": true
+  },
+  {
+   "id": "012bd278-eaa0-4ac2-bd86-fb1685708617",
+   "title": "Backend: Chat API & WebSocket",
+   "description": "Build RESTful API endpoints for chat history retrieval, message sending, and real-time updates via WebSocket. Handle authentication and session management.",
+   "column": "done",
+   "agent": "Dev",
+   "priority": "medium",
+   "dependencies": [],
+   "step": 0,
+   "totalSteps": 0,
+   "blockerType": null,
+   "artifacts": [],
+   "createdAt": "2026-04-10T12:18:57.608Z",
+   "updatedAt": "2026-04-10T13:58:23.118Z",
+   "manuallyPlaced": true
+  },
+  {
+   "id": "a1fdfc00-5d3c-4446-b180-daf18f47fa02",
+   "title": "Agent Integration: Communication Layer",
+   "description": "Implement the protocol for agents to receive messages, send responses, and handle multi-agent conversations. Include message routing and agent status tracking.",
+   "column": "done",
+   "agent": "Dev",
+   "priority": "medium",
+   "dependencies": [],
+   "step": 0,
+   "totalSteps": 0,
+   "blockerType": null,
+   "artifacts": [],
+   "createdAt": "2026-04-10T12:19:04.592Z",
+   "updatedAt": "2026-04-10T13:35:53.316Z",
+   "manuallyPlaced": true
+  },
+  {
+   "id": "a1c70797-1d92-4bba-b530-2ddae63cb373",
+   "title": "Database: Message Storage & Retrieval",
+   "description": "Design database schema for storing chat messages, user sessions, and agent configurations. Implement CRUD operations with efficient querying for chat history.",
+   "column": "done",
+   "agent": "Dev",
+   "priority": "medium",
+   "dependencies": [],
+   "step": 0,
+   "totalSteps": 0,
+   "blockerType": null,
+   "artifacts": [],
+   "createdAt": "2026-04-10T12:19:11.798Z",
+   "updatedAt": "2026-04-10T13:36:25.893Z",
+   "manuallyPlaced": true
+  },
+  {
+   "id": "299d36cd-3dd2-456f-b796-4177ac616429",
+   "title": "Move Chatbox into the main ui as a side bar",
+   "description": "The location of the chatbox currently is in localhost:3000/chat, move it as a sidebar in the main ui which is in localhost:3000",
+   "column": "in_progress",
+   "agent": "Dev",
+   "priority": "high",
+   "dependencies": [],
+   "step": 0,
+   "totalSteps": 0,
+   "blockerType": null,
+   "artifacts": [],
+   "createdAt": "2026-04-10T15:41:21.505Z",
+   "updatedAt": "2026-04-10T16:53:30.421Z",
    "manuallyPlaced": true
   }
  ],
  "eventLog": [
-  {
-   "type": "MOVE_CARD",
-   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
-   "agentName": "Backend",
-   "to": "blocked",
-   "reason": "Integration test failing intermittently - investigating race condition",
-   "artifacts": [],
-   "blockerType": "error",
-   "timestamp": "2026-04-07T08:14:27.644Z",
-   "from": "review"
-  },
-  {
-   "type": "MOVE_CARD",
-   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
-   "agentName": "Backend",
-   "to": "review",
-   "reason": "Completed API endpoint implementation for design rest api routes",
-   "artifacts": [
-    "artifacts/backend/c7d938d6-implementation.js",
-    "artifacts/backend/c7d938d6-tests.js"
-   ],
-   "blockerType": null,
-   "timestamp": "2026-04-07T08:14:49.912Z",
-   "from": "blocked"
-  },
-  {
-   "type": "MOVE_CARD",
-   "taskId": "37057fad-986c-45b5-9de1-fddb0f51d874",
-   "agentName": "User",
-   "from": "backlog",
-   "to": "blocked",
-   "reason": "Manually moved from backlog to blocked",
-   "timestamp": "2026-04-07T13:23:34.327Z"
-  },
-  {
-   "type": "MOVE_CARD",
-   "taskId": "37057fad-986c-45b5-9de1-fddb0f51d874",
-   "agentName": "User",
-   "from": "blocked",
-   "to": "backlog",
-   "reason": "Manually moved from blocked to backlog",
-   "timestamp": "2026-04-07T13:24:13.380Z"
-  },
-  {
-   "type": "MOVE_CARD",
-   "taskId": "37057fad-986c-45b5-9de1-fddb0f51d874",
-   "agentName": "User",
-   "from": "backlog",
-   "to": "assigned",
-   "reason": "Manually moved from backlog to assigned",
-   "timestamp": "2026-04-08T02:24:52.684Z"
-  },
-  {
-   "type": "MOVE_CARD",
-   "taskId": "37057fad-986c-45b5-9de1-fddb0f51d874",
-   "agentName": "User",
-   "from": "assigned",
-   "to": "blocked",
-   "reason": "Manually moved from assigned to blocked",
-   "timestamp": "2026-04-08T02:25:34.175Z"
-  },
-  {
-   "type": "MOVE_CARD",
-   "taskId": "37057fad-986c-45b5-9de1-fddb0f51d874",
-   "agentName": "User",
-   "from": "backlog",
-   "to": "assigned",
-   "reason": "Manually moved from backlog to assigned",
-   "timestamp": "2026-04-08T02:44:23.259Z"
-  },
-  {
-   "type": "MOVE_CARD",
-   "taskId": "37057fad-986c-45b5-9de1-fddb0f51d874",
-   "agentName": "User",
-   "from": "assigned",
-   "to": "blocked",
-   "reason": "Manually moved from assigned to blocked",
-   "timestamp": "2026-04-08T02:44:26.803Z"
-  },
-  {
-   "type": "MOVE_CARD",
-   "taskId": "37057fad-986c-45b5-9de1-fddb0f51d874",
-   "agentName": "User",
-   "from": "blocked",
-   "to": "assigned",
-   "reason": "Manually moved from blocked to assigned",
-   "timestamp": "2026-04-08T02:45:04.627Z"
-  },
-  {
-   "type": "MOVE_CARD",
-   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
-   "agentName": "User",
-   "from": "review",
-   "to": "assigned",
-   "reason": "Manually moved from review to assigned",
-   "timestamp": "2026-04-08T02:45:13.344Z"
-  },
-  {
-   "type": "MOVE_CARD",
-   "taskId": "9fa952bc-3c6c-433d-9eca-28a23ba7a510",
-   "agentName": "User",
-   "from": "done",
-   "to": "assigned",
-   "reason": "Manually moved from done to assigned",
-   "timestamp": "2026-04-08T02:45:16.285Z"
-  },
-  {
-   "type": "MOVE_CARD",
-   "taskId": "eba67c97-b294-41a3-ba0c-ab00cf386099",
-   "agentName": "User",
-   "from": "review",
-   "to": "assigned",
-   "reason": "Manually moved from review to assigned",
-   "timestamp": "2026-04-08T02:45:19.273Z"
-  },
-  {
-   "type": "MOVE_CARD",
-   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
-   "agentName": "Backend",
-   "to": "in_progress",
-   "reason": "Backend agent started working on this task",
-   "artifacts": [],
-   "blockerType": null,
-   "timestamp": "2026-04-08T02:45:21.349Z",
-   "from": "assigned"
-  },
-  {
-   "type": "MOVE_CARD",
-   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
-   "agentName": "Backend",
-   "to": "review",
-   "reason": "Performance optimization completed - 40% improvement achieved",
-   "artifacts": [
-    "artifacts/backend/c7d938d6-implementation.js",
-    "artifacts/backend/c7d938d6-tests.js"
-   ],
-   "blockerType": null,
-   "timestamp": "2026-04-08T09:16:41.449Z",
-   "from": "assigned"
-  },
   {
    "type": "MOVE_CARD",
    "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
@@ -333,6 +210,349 @@
    "to": "assigned",
    "reason": "Manually moved from in_progress to assigned",
    "timestamp": "2026-04-10T07:51:03.797Z"
+  },
+  {
+   "type": "DELETE_CARD",
+   "taskId": "9fa952bc-3c6c-433d-9eca-28a23ba7a510",
+   "agentName": "User",
+   "reason": "Task deleted: Initialize repo and CI/CD",
+   "timestamp": "2026-04-10T08:00:04.636Z"
+  },
+  {
+   "type": "DELETE_CARD",
+   "taskId": "eba67c97-b294-41a3-ba0c-ab00cf386099",
+   "agentName": "User",
+   "reason": "Task deleted: Build component library",
+   "timestamp": "2026-04-10T08:00:09.877Z"
+  },
+  {
+   "type": "DELETE_CARD",
+   "taskId": "37057fad-986c-45b5-9de1-fddb0f51d874",
+   "agentName": "User",
+   "reason": "Task deleted: Write auth unit tests",
+   "timestamp": "2026-04-10T08:00:14.464Z"
+  },
+  {
+   "type": "DELETE_CARD",
+   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
+   "agentName": "User",
+   "reason": "Task deleted: Design REST API routes",
+   "timestamp": "2026-04-10T08:00:18.643Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "5dddf6c8-c95f-497f-8bdd-2a7b3d14ad4f",
+   "agentName": "User",
+   "from": null,
+   "to": "sprint",
+   "reason": "Task created: Web Chatbox for agents",
+   "timestamp": "2026-04-10T10:16:37.735Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "5dddf6c8-c95f-497f-8bdd-2a7b3d14ad4f",
+   "agentName": "User",
+   "from": "sprint",
+   "to": "in_progress",
+   "reason": "Manually moved from sprint to in_progress",
+   "timestamp": "2026-04-10T10:28:14.557Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "5dddf6c8-c95f-497f-8bdd-2a7b3d14ad4f",
+   "agentName": "User",
+   "from": "in_progress",
+   "to": "blocked",
+   "reason": "Manually moved from in_progress to blocked",
+   "timestamp": "2026-04-10T10:58:07.784Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "5dddf6c8-c95f-497f-8bdd-2a7b3d14ad4f",
+   "agentName": "User",
+   "from": "blocked",
+   "to": "sprint",
+   "reason": "Manually moved from blocked to sprint",
+   "timestamp": "2026-04-10T10:58:14.264Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "5dddf6c8-c95f-497f-8bdd-2a7b3d14ad4f",
+   "agentName": "User",
+   "from": "sprint",
+   "to": "in_progress",
+   "reason": "Manually moved from sprint to in_progress",
+   "timestamp": "2026-04-10T10:58:20.414Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "5dddf6c8-c95f-497f-8bdd-2a7b3d14ad4f",
+   "agentName": "User",
+   "from": "in_progress",
+   "to": "blocked",
+   "reason": "Manually moved from in_progress to blocked",
+   "timestamp": "2026-04-10T11:08:24.032Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "5dddf6c8-c95f-497f-8bdd-2a7b3d14ad4f",
+   "agentName": "User",
+   "from": "blocked",
+   "to": "sprint",
+   "reason": "Manually moved from blocked to sprint",
+   "timestamp": "2026-04-10T12:08:40.929Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "d984b9b8-b1c4-4915-a901-05c110fc276e",
+   "agentName": "User",
+   "from": null,
+   "to": "sprint",
+   "reason": "Task created: Frontend: Web Chatbox UI",
+   "timestamp": "2026-04-10T12:18:49.922Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "012bd278-eaa0-4ac2-bd86-fb1685708617",
+   "agentName": "User",
+   "from": null,
+   "to": "sprint",
+   "reason": "Task created: Backend: Chat API & WebSocket",
+   "timestamp": "2026-04-10T12:18:57.608Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "a1fdfc00-5d3c-4446-b180-daf18f47fa02",
+   "agentName": "User",
+   "from": null,
+   "to": "sprint",
+   "reason": "Task created: Agent Integration: Communication Layer",
+   "timestamp": "2026-04-10T12:19:04.592Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "a1c70797-1d92-4bba-b530-2ddae63cb373",
+   "agentName": "User",
+   "from": null,
+   "to": "sprint",
+   "reason": "Task created: Database: Message Storage & Retrieval",
+   "timestamp": "2026-04-10T12:19:11.798Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "a1fdfc00-5d3c-4446-b180-daf18f47fa02",
+   "agentName": "User",
+   "from": "sprint",
+   "to": "in_progress",
+   "reason": "Manually moved from sprint to in_progress",
+   "timestamp": "2026-04-10T12:19:32.345Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "a1fdfc00-5d3c-4446-b180-daf18f47fa02",
+   "agentName": "User",
+   "from": "in_progress",
+   "to": "review",
+   "reason": "Manually moved from in_progress to review",
+   "timestamp": "2026-04-10T12:38:18.860Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "a1fdfc00-5d3c-4446-b180-daf18f47fa02",
+   "agentName": "User",
+   "from": "review",
+   "to": "in_progress",
+   "reason": "Manually moved from review to in_progress",
+   "timestamp": "2026-04-10T12:40:37.024Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "a1fdfc00-5d3c-4446-b180-daf18f47fa02",
+   "agentName": "User",
+   "from": "in_progress",
+   "to": "review",
+   "reason": "Manually moved from in_progress to review",
+   "timestamp": "2026-04-10T12:43:29.958Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "a1fdfc00-5d3c-4446-b180-daf18f47fa02",
+   "agentName": "User",
+   "from": "review",
+   "to": "test",
+   "reason": "Manually moved from review to test",
+   "timestamp": "2026-04-10T12:44:53.872Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "d984b9b8-b1c4-4915-a901-05c110fc276e",
+   "agentName": "User",
+   "from": "sprint",
+   "to": "in_progress",
+   "reason": "Manually moved from sprint to in_progress",
+   "timestamp": "2026-04-10T12:45:41.748Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "d984b9b8-b1c4-4915-a901-05c110fc276e",
+   "agentName": "User",
+   "from": "in_progress",
+   "to": "test",
+   "reason": "Manually moved from in_progress to test",
+   "timestamp": "2026-04-10T13:20:22.326Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "d984b9b8-b1c4-4915-a901-05c110fc276e",
+   "agentName": "User",
+   "from": "test",
+   "to": "review",
+   "reason": "Manually moved from test to review",
+   "timestamp": "2026-04-10T13:22:38.558Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "a1fdfc00-5d3c-4446-b180-daf18f47fa02",
+   "agentName": "User",
+   "from": "test",
+   "to": "review",
+   "reason": "Manually moved from test to review",
+   "timestamp": "2026-04-10T13:22:42.162Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "012bd278-eaa0-4ac2-bd86-fb1685708617",
+   "agentName": "User",
+   "from": "sprint",
+   "to": "in_progress",
+   "reason": "Manually moved from sprint to in_progress",
+   "timestamp": "2026-04-10T13:26:35.164Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "a1c70797-1d92-4bba-b530-2ddae63cb373",
+   "agentName": "User",
+   "from": "sprint",
+   "to": "in_progress",
+   "reason": "Manually moved from sprint to in_progress",
+   "timestamp": "2026-04-10T13:26:48.929Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "5dddf6c8-c95f-497f-8bdd-2a7b3d14ad4f",
+   "agentName": "User",
+   "from": "sprint",
+   "to": "done",
+   "reason": "Manually moved from sprint to done",
+   "timestamp": "2026-04-10T13:28:20.648Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "a1c70797-1d92-4bba-b530-2ddae63cb373",
+   "agentName": "User",
+   "from": "in_progress",
+   "to": "review",
+   "reason": "Manually moved from in_progress to review",
+   "timestamp": "2026-04-10T13:31:56.073Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "d984b9b8-b1c4-4915-a901-05c110fc276e",
+   "agentName": "User",
+   "from": "review",
+   "to": "done",
+   "reason": "Manually moved from review to done",
+   "timestamp": "2026-04-10T13:35:04.065Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "a1fdfc00-5d3c-4446-b180-daf18f47fa02",
+   "agentName": "User",
+   "from": "review",
+   "to": "done",
+   "reason": "Manually moved from review to done",
+   "timestamp": "2026-04-10T13:35:53.316Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "a1c70797-1d92-4bba-b530-2ddae63cb373",
+   "agentName": "User",
+   "from": "review",
+   "to": "done",
+   "reason": "Manually moved from review to done",
+   "timestamp": "2026-04-10T13:36:25.893Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "012bd278-eaa0-4ac2-bd86-fb1685708617",
+   "agentName": "User",
+   "from": "in_progress",
+   "to": "review",
+   "reason": "Manually moved from in_progress to review",
+   "timestamp": "2026-04-10T13:52:33.424Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "012bd278-eaa0-4ac2-bd86-fb1685708617",
+   "agentName": "User",
+   "from": "review",
+   "to": "done",
+   "reason": "Manually moved from review to done",
+   "timestamp": "2026-04-10T13:58:23.118Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "d984b9b8-b1c4-4915-a901-05c110fc276e",
+   "agentName": "User",
+   "from": "in_progress",
+   "to": "review",
+   "reason": "Manually moved from in_progress to review",
+   "timestamp": "2026-04-10T14:14:25.252Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "d984b9b8-b1c4-4915-a901-05c110fc276e",
+   "agentName": "User",
+   "from": "review",
+   "to": "done",
+   "reason": "Manually moved from review to done",
+   "timestamp": "2026-04-10T14:17:08.415Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "d984b9b8-b1c4-4915-a901-05c110fc276e",
+   "agentName": "User",
+   "from": "done",
+   "to": "blocked",
+   "reason": "Manually moved from done to blocked",
+   "timestamp": "2026-04-10T14:51:25.946Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "d984b9b8-b1c4-4915-a901-05c110fc276e",
+   "agentName": "User",
+   "from": "blocked",
+   "to": "done",
+   "reason": "Manually moved from blocked to done",
+   "timestamp": "2026-04-10T15:37:00.593Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "299d36cd-3dd2-456f-b796-4177ac616429",
+   "agentName": "User",
+   "from": null,
+   "to": "sprint",
+   "reason": "Task created: Move Chatbox into the main ui as a side bar",
+   "timestamp": "2026-04-10T15:41:21.505Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "299d36cd-3dd2-456f-b796-4177ac616429",
+   "agentName": "User",
+   "from": "sprint",
+   "to": "in_progress",
+   "reason": "Manually moved from sprint to in_progress",
+   "timestamp": "2026-04-10T15:49:21.195Z"
   }
  ]
 }

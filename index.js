@@ -1,4 +1,4 @@
-import dotenv from 'dotenv';
+﻿import dotenv from 'dotenv';
 dotenv.config();
 
 import express from 'express';
@@ -11,6 +11,7 @@ import { renderBoard } from './display.js';
 import { readKanban, writeKanban } from './filelock.js';
 import { v4 as uuidv4 } from 'uuid';
 import { initTaskFile, appendProgress, readTaskFile, updateTaskFile, deleteTaskFile } from './taskfiles.js';
+import { messages as chatMessages, getMessages as getChatMessages } from './chat-store.js';
 
 // Get __dirname for ES modules
 const __filename = fileURLToPath(import.meta.url);
@@ -88,6 +89,11 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
+// Serve chat interface at /chat
+app.get('/chat', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'chat', 'index.html'));
+});
+
 // API: Get current kanban state
 app.get('/api/kanban', async (req, res) => {
   try {
@@ -158,7 +164,7 @@ app.post('/api/move', async (req, res) => {
     sourceState = kanban.tasks[taskIndex].column;
     kanban.tasks[taskIndex].column = state;
     
-    // Mark as manually placed — agents will NOT auto-move these tasks
+    // Mark as manually placed â€” agents will NOT auto-move these tasks
     kanban.tasks[taskIndex].manuallyPlaced = true;
     
     // Update timestamp
@@ -203,7 +209,7 @@ app.post('/api/move', async (req, res) => {
   }
 });
 
-// API: Lightweight status check — frontend polls this to detect changes without fetching full board
+// API: Lightweight status check â€” frontend polls this to detect changes without fetching full board
 app.get('/api/status', (req, res) => {
   try {
     const data = readKanban();
@@ -341,7 +347,7 @@ app.post('/api/columns', async (req, res) => {
     const { label } = req.body;
     if (!label || !label.trim()) return res.status(400).json({ error: 'Missing label' });
     const id = label.trim().toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
-    if (!id) return res.status(400).json({ error: 'Invalid label — use letters, numbers, or spaces' });
+    if (!id) return res.status(400).json({ error: 'Invalid label â€” use letters, numbers, or spaces' });
 
     const kanban = readKanban();
     if (kanban.columns.includes(id)) return res.status(409).json({ error: `Column "${id}" already exists` });
@@ -523,10 +529,119 @@ app.put('/api/columns/order', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+// ============================================
+// CHAT API ENDPOINTS
+// ============================================
 
-app.listen(PORT, () => {
-  console.log(`[Web Server] 🌐 Kanban UI running at http://localhost:${PORT}`);
-  console.log(`             ↪️  Open your browser to see the board!`);
+import { appendMessage as appendChatMessage } from './chat-store.js';
+
+// GET /api/chat - Get last N chat messages
+app.get('/api/chat', (req, res) => {
+  try {
+    const limit = parseInt(req.query.limit) || 100;
+    const messages = getChatMessages(limit);
+    res.json({ success: true, messages });
+  } catch (err) {
+    console.error('[API Error]', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/chat - Add a new chat message (WebSocket-style)
+app.post('/api/chat', (req, res) => {
+  try {
+    const { agent, message } = req.body;
+    if (!agent || !message) {
+      return res.status(400).json({ error: 'Missing agent or message' });
+    }
+
+    const newMessage = appendChatMessage({
+      agent,
+      message,
+      timestamp: new Date().toISOString()
+    });
+
+    console.log('[Chat API]: New message received:', { agent, message });
+    res.json({ success: true, message: newMessage });
+    
+    // Broadcast to WebSocket clients
+    broadcastChatMessage(newMessage);
+  } catch (err) {
+    console.error('[API Error]', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/chat/send - Send a message and get response (for non-WebSocket clients)
+app.post('/api/chat/send', async (req, res) => {
+  try {
+    const { agent, message } = req.body;
+    if (!agent || !message) {
+      return res.status(400).json({ error: 'Missing agent or message' });
+    }
+
+    // Store the user's message
+    appendChatMessage({
+      agent,
+      message,
+      timestamp: new Date().toISOString()
+    });
+
+    console.log(`[Chat API]: ${agent} asked: "${message}"`);
+    
+    // For now, return a simple echo response
+    // TODO: Connect to actual AI agent for intelligent responses
+    const responseText = `I'm the ${agent} agent. You said: "${message}". (Real AI integration coming soon!)`;
+    
+    appendChatMessage({
+      agent: `${agent}-response`,
+      message: responseText,
+      timestamp: new Date().toISOString()
+    });
+
+    res.json({ success: true, response: responseText });
+  } catch (err) {
+    console.error('[API Error]', err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+
+// ============================================
+// WEBSOCKET SUPPORT FOR REAL-TIME CHAT
+// ============================================
+import http from 'http';
+import { WebSocketServer } from 'ws';
+
+const server = http.createServer(app);
+const wss = new WebSocketServer({ server, path: '/ws/chat' });
+
+// Store connected clients
+let clients = new Set();
+
+wss.on('connection', (ws) => {
+  console.log('[WebSocket] Client connected');
+  clients.add(ws);
+
+  ws.on('close', () => {
+    console.log('[WebSocket] Client disconnected');
+    clients.delete(ws);
+  });
+});
+
+// Function to broadcast chat messages to all connected clients
+export function broadcastChatMessage(message) {
+  const data = JSON.stringify({ type: 'chat', message });
+  clients.forEach((client) => {
+    if (client.readyState === 1) { // WebSocket.OPEN
+      client.send(data);
+    }
+  });
+}
+
+server.listen(PORT, () => {
+  console.log(`[Web Server] ðŸŒ Kanban UI running at http://localhost:${PORT}`);
+  console.log(`             â†ªï¸  Open your browser to see the board!`);
 });
 
 console.log('[System] All systems running.');

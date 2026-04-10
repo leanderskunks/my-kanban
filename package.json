@@ -11,6 +11,7 @@
     "dotenv": "latest",
     "express": "^4.18.2",
     "proper-lockfile": "latest",
-    "uuid": "latest"
+    "uuid": "latest",
+    "ws": "^8.20.0"
   }
 }

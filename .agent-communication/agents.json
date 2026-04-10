@@ -1,0 +1,29 @@
+{
+  "Backend": {
+    "name": "Backend",
+    "role": "Backend Engineer",
+    "status": "idle",
+    "currentTaskId": null,
+    "lastHeartbeat": "2026-04-10T15:15:35.245Z",
+    "blockerReason": null,
+    "metadata": {}
+  },
+  "Frontend": {
+    "name": "Frontend",
+    "role": "Frontend Engineer",
+    "status": "idle",
+    "currentTaskId": null,
+    "lastHeartbeat": "2026-04-10T15:15:35.246Z",
+    "blockerReason": null,
+    "metadata": {}
+  },
+  "QA": {
+    "name": "QA",
+    "role": "QA Engineer",
+    "status": "idle",
+    "currentTaskId": null,
+    "lastHeartbeat": "2026-04-10T15:15:35.246Z",
+    "blockerReason": null,
+    "metadata": {}
+  }
+}

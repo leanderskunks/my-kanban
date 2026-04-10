@@ -4,6 +4,7 @@ import path from 'path';
 dotenv.config();
 
 import { readKanban } from './filelock.js';
+import AgentCommunication, { AGENT_STATUS, MESSAGE_TYPES } from './agent-communication.js';
 
 class Agent {
   constructor(name, role, orchestrator) {
@@ -13,6 +14,10 @@ class Agent {
     this.currentTask = null;
     this.isWorking = false;
     this.workCycle = 0;
+    
+    // Initialize communication layer
+    this.comm = new AgentCommunication();
+    this.comm.registerAgent(name, role);
   }
 
   async start() {
@@ -94,6 +99,12 @@ class Agent {
     // Track the column we started with - to detect if user manually moved it
     this.taskOriginalColumn = task.column;
     this.taskWasManuallyPlaced = task.manuallyPlaced || false;
+    
+    // Update agent status in communication layer
+    this.comm.updateAgentStatus(this.name, {
+      status: AGENT_STATUS.WORKING,
+      currentTaskId: task.id
+    });
     
     // If task is in backlog or assigned AND not manually placed, move to in_progress first
     if ((task.column === 'backlog' || task.column === 'assigned') && !task.manuallyPlaced) {
@@ -215,6 +226,12 @@ class Agent {
     const willSucceed = (completionRatio >= 0.6 && randomProgress > 0.3) || (completionRatio < 0.5 && randomProgress > 0.4);
     
     if (willSucceed) {
+      // Update agent status back to idle before completing
+      this.comm.updateAgentStatus(this.name, {
+        status: AGENT_STATUS.IDLE,
+        currentTaskId: null,
+        blockerReason: null
+      });
       const reasons = [
         `Completed API endpoint implementation for ${task.title.toLowerCase()}`,
         `Database schema migration finished successfully`,
@@ -242,6 +259,23 @@ class Agent {
       ];
       const block = blockers[Math.floor(Math.random() * blockers.length)];
       
+      // Update agent status to blocked
+      this.comm.updateAgentStatus(this.name, {
+        status: AGENT_STATUS.BLOCKED,
+        blockerReason: block.reason
+      });
+      
+      // Notify other agents about the blocker (multi-agent awareness)
+      const suggestedHelpers = this.getSuggestedHelpers(task);
+      if (suggestedHelpers.length > 0) {
+        this.comm.notifyBlocker({
+          fromAgent: this.name,
+          taskId: task.id,
+          blockerReason: block.reason,
+          suggestedHelpers
+        });
+      }
+      
       return {
         status: 'blocked',
         reason: block.reason,
@@ -250,6 +284,27 @@ class Agent {
         nextStep: 'Waiting for dependency resolution'
       };
     }
+  }
+  
+  /**
+   * Get suggested helper agents based on task context
+   */
+  getSuggestedHelpers(task) {
+    const helpers = [];
+    
+    // Backend tasks might need Frontend help or vice versa
+    if (this.role === 'Backend Engineer') {
+      helpers.push('Frontend Engineer');
+    } else if (this.role === 'Frontend Engineer') {
+      helpers.push('Backend Engineer');
+    }
+    
+    // Technical lead always available for architectural decisions
+    if (!helpers.includes('Tech Lead')) {
+      helpers.push('Tech Lead');
+    }
+    
+    return helpers;
   }
   
   frontendDecision(task, completionRatio) {
@@ -281,6 +336,23 @@ class Agent {
         { type: 'tool', reason: 'Storybook build failing - dependency version conflict' }
       ];
       const block = blockers[Math.floor(Math.random() * blockers.length)];
+      
+      // Update agent status to blocked
+      this.comm.updateAgentStatus(this.name, {
+        status: AGENT_STATUS.BLOCKED,
+        blockerReason: block.reason
+      });
+      
+      // Notify other agents about the blocker (multi-agent awareness)
+      const suggestedHelpers = this.getSuggestedHelpers(task);
+      if (suggestedHelpers.length > 0) {
+        this.comm.notifyBlocker({
+          fromAgent: this.name,
+          taskId: task.id,
+          blockerReason: block.reason,
+          suggestedHelpers
+        });
+      }
       
       return {
         status: 'blocked',
@@ -322,6 +394,12 @@ class Agent {
       ];
       const block = blockers[Math.floor(Math.random() * blockers.length)];
       
+      // Update agent status to blocked
+      this.comm.updateAgentStatus(this.name, {
+        status: AGENT_STATUS.BLOCKED,
+        blockerReason: block.reason
+      });
+      
       return {
         status: 'blocked',
         reason: block.reason,
@@ -344,6 +422,12 @@ class Agent {
         nextStep: 'Ready for review'
       };
     } else {
+      // Update agent status to blocked
+      this.comm.updateAgentStatus(this.name, {
+        status: AGENT_STATUS.BLOCKED,
+        blockerReason: `Encountered unexpected issue with ${task.title.toLowerCase()}`
+      });
+      
       return {
         status: 'blocked',
         reason: `Encountered unexpected issue with ${task.title.toLowerCase()}`,
@@ -352,6 +436,58 @@ class Agent {
         nextStep: 'Investigating root cause'
       };
     }
+  }
+
+  /**
+   * Receive a message from another agent or external system
+   * Wrapper around communication layer for cleaner Agent API
+   */
+  receiveMessage(message) {
+    console.log(`[${this.name}] Received message:`, message.type || 'unknown');
+    
+    // Log the message with context
+    const logMsg = {
+      fromAgent: message.fromAgent,
+      type: message.type,
+      content: message.content?.substring(0, 100) + '...',
+      timestamp: new Date().toISOString()
+    };
+    console.log(`[${this.name}] Message details:`, JSON.stringify(logMsg));
+    
+    // Use the communication layer to process incoming messages
+    this.comm.receiveMessage(this.name, message);
+    
+    return { acknowledged: true, timestamp: Date.now() };
+  }
+
+  /**
+   * Respond to a request from another agent
+   * Wrapper around communication layer's respond method
+   */
+  async respondToRequest(request, response) {
+    console.log(`[${this.name}] Responding to request from ${request.fromAgent}:`, request.type);
+    
+    // Validate required fields
+    if (!response || typeof response !== 'object') {
+      throw new Error('Response must be a valid object');
+    }
+    
+    // Ensure response has proper structure
+    const formattedResponse = {
+      fromAgent: this.name,
+      toAgent: request.fromAgent,
+      inReplyTo: request.id || null,
+      type: MESSAGE_TYPES.RESPONSE,
+      content: response.content || JSON.stringify(response),
+      timestamp: Date.now(),
+      ...response
+    };
+    
+    // Use communication layer to send the response
+    await this.comm.respond(formattedResponse);
+    
+    console.log(`[${this.name}] Response sent successfully`);
+    return { sent: true, timestamp: Date.now() };
   }
 
   emit(eventData) {
