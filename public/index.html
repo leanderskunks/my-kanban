@@ -10,17 +10,18 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
       background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-      min-height: 100vh;
+      height: 100vh;
+      overflow: hidden;
       color: #fff;
     }
     
     /* Chat Sidebar Styles */
     .chat-sidebar {
       position: fixed;
-      top: 0;
+      top: 48px; /* CRITICAL FIX (2026-04-17): Start below topbar */
       right: -450px;
       width: 420px;
-      height: 100vh;
+      height: calc(100vh - 48px); /* CRITICAL FIX: Leave room for topbar */
       background: rgba(15, 23, 42, 0.98);
       border-left: 1px solid rgba(99, 102, 241, 0.2);
       z-index: 900;
@@ -236,14 +237,14 @@
     .board::-webkit-scrollbar-thumb { background: rgba(102,126,234,0.4); border-radius: 3px; }
     .column {
       background: rgba(255,255,255,0.03);
-      border-radius: 12px;
-      padding: 15px;
+      border-radius: 10px;
+      padding: 10px;
       min-height: 500px;
       max-height: calc(100vh - 260px);
       display: flex;
       flex-direction: column;
-      flex: 0 0 280px;
-      width: 280px;
+      flex: 0 0 200px;
+      width: 200px;
       transition: opacity 0.2s, transform 0.2s;
     }
     .column.column-dragging { opacity: 0.4; transform: scale(0.97); }
@@ -306,9 +307,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 15px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid rgba(255,255,255,0.1);
+      margin-bottom: 8px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
       flex-shrink: 0;
       cursor: grab;
       user-select: none;
@@ -333,12 +334,12 @@
       min-height: 0; /* Important for nested scrolling */
     }
     .column-title {
-      font-size: 1.1em;
+      font-size: 0.75em;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 1px;
     }
-    .task-count { background: #667eea; padding: 4px 12px; border-radius: 20px; font-size: 0.85em; }
+    .task-count { background: #667eea; padding: 2px 7px; border-radius: 20px; font-size: 0.72em; }
     .column[data-state="backlog"] .column-title { color: #a0aec0; }
     .column[data-state="assigned"] .column-title { color: #4fd1c5; }
     .column[data-state="in_progress"] .column-title { color: #63b3ed; }
@@ -347,9 +348,9 @@
     .column[data-state="done"] .column-title { color: #48bb78; }
     .task {
       background: linear-gradient(145deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 12px;
+      border-radius: 8px;
+      padding: 9px 10px;
+      margin-bottom: 6px;
       cursor: grab;
       transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
       border: 1px solid rgba(255,255,255,0.06);
@@ -387,10 +388,10 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      margin-bottom: 12px;
+      margin-bottom: 6px;
     }
     .priority {
-      font-size: 1.3em;
+      font-size: 1em;
       line-height: 1;
       filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
       transition: transform 0.3s ease;
@@ -398,30 +399,30 @@
     .task:hover .priority { transform: scale(1.2) rotate(5deg); }
     .task-title {
       font-weight: 600;
-      font-size: 1em;
+      font-size: 0.8em;
       flex: 1;
-      margin-left: 12px;
+      margin-left: 6px;
       word-break: break-word;
-      line-height: 1.4;
+      line-height: 1.35;
       color: #f1f5f9;
     }
     .task-meta {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 12px;
-      padding-top: 12px;
+      gap: 6px;
+      margin-top: 6px;
+      padding-top: 6px;
       border-top: 1px solid rgba(255,255,255,0.08);
-      font-size: 0.78em;
+      font-size: 0.7em;
       color: #94a3b8;
     }
-    .task-meta span { display: flex; align-items: center; gap: 5px; }
+    .task-meta span { display: flex; align-items: center; gap: 4px; }
     .agent-badge {
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 0.7em;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 0.68em;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.6px;
       font-weight: 600;
       transition: all 0.2s ease;
     }
@@ -550,9 +551,92 @@
       box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(99,102,241,0.15);
       animation: modalIn 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    @keyframes modalIn {
-      from { opacity: 0; transform: translateY(16px) scale(0.97); }
-      to   { opacity: 1; transform: none; }
+
+    /* Dropdown arrow */
+    .project-selector-dropdown::before {
+      content: '';
+      position: absolute;
+      top: -8px;
+      left: 24px;
+      width: 16px;
+      height: 16px;
+      background: rgba(15, 23, 42, 0.98);
+      transform: rotate(45deg) translateY(-50%);
+      border-top: 1px solid rgba(99, 102, 241, 0.2);
+      border-left: 1px solid rgba(99, 102, 241, 0.2);
+      transition: opacity 0.2s;
+    }
+    .project-selector-dropdown:not(.open)::before {
+      opacity: 0;
+    }
+
+    /* Dropdown items */
+    .project-selector-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border-radius: 8px;
+      position: relative;
+    }
+    .project-selector-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .project-selector-item.active {
+      background: rgba(99, 102, 241, 0.18);
+      border-left: 3px solid #6366f1;
+      padding-left: 13px;
+    }
+    .project-selector-item .proj-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+    .project-selector-item:hover .proj-dot {
+      transform: scale(1.2);
+    }
+    .project-selector-item .proj-name {
+      flex: 1;
+      font-size: 0.9em;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .project-selector-item .proj-check {
+      font-size: 1em;
+      opacity: 0;
+      transform: scale(0.5);
+      color: #48bb78;
+      transition: all 0.2s ease;
+    }
+    .project-selector-item.active .proj-check {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .project-selector-item .proj-delete {
+      background: none;
+      border: none;
+      color: #64748b;
+      cursor: pointer;
+      font-size: 1em;
+      padding: 4px 6px;
+      border-radius: 4px;
+      opacity: 0;
+      transform: translateX(5px);
+      transition: all 0.2s ease;
+    }
+    .project-selector-item:hover .proj-delete {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .project-selector-item .proj-delete:hover {
+      background: rgba(248, 113, 113, 0.15);
+      color: #f87171;
     }
     .modal-header {
       padding: 24px 24px 16px;
@@ -791,10 +875,10 @@
 
     .chat-sidebar {
       position: fixed;
-      top: 0;
+      top: 48px; /* CRITICAL FIX (2026-04-17): Start below topbar */
       right: -360px;
       width: 340px;
-      height: 100vh;
+      height: calc(100vh - 48px); /* CRITICAL FIX: Leave room for topbar */
       background: linear-gradient(180deg, rgba(29, 35, 47, 0.98) 0%, rgba(15, 23, 42, 0.98) 100%);
       border-left: 1px solid rgba(99, 102, 241, 0.2);
       backdrop-filter: blur(10px);
@@ -982,6 +1066,31 @@
     }
     .settings-btn:hover { background: rgba(99,102,241,0.15); border-color: rgba(99,102,241,0.35); color: #a5b4fc; }
 
+    /* Theme toggle button */
+    .theme-toggle-btn {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+      color: #94a3b8; border-radius: 8px; padding: 7px 14px; cursor: pointer;
+      font-size: 1.1em; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .theme-toggle-btn:hover {
+      background: rgba(99,102,241,0.15); border-color: rgba(99,102,241,0.35);
+      color: #a5b4fc; transform: scale(1.05);
+    }
+    .theme-toggle-btn.active {
+      background: linear-gradient(135deg, #f97316, #fb923c);
+      border-color: rgba(249, 115, 22, 0.5);
+      color: #fff;
+      box-shadow: 0 0 15px rgba(249, 115, 22, 0.4);
+    }
+    .theme-toggle-btn .icon {
+      display: inline-block;
+      transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+    .theme-toggle-btn:hover .icon {
+      transform: rotate(-90deg) scale(1.2);
+    }
+
     /* Settings modal */
     .settings-overlay {
       display: none; position: fixed; inset: 0;
@@ -1076,82 +1185,930 @@
     .modal-field select option { background: #1e293b; }
     .modal-fields-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
     @media (max-width: 520px) { .modal-fields-row { grid-template-columns: 1fr; } }
+
+    /* ── App layout ───────────────────────────────────────────────────── */
+    .app-layout {
+      display: flex; height: 100vh; overflow: hidden;
+      padding-top: 48px; /* CRITICAL FIX (2026-04-17): Create space for topbar above all panels */
+      box-sizing: border-box;
+    }
+    .app-sidebar {
+      width: 220px; min-width: 220px; flex-shrink: 0;
+      background: rgba(10,17,32,0.98);
+      border-right: 1px solid rgba(99,102,241,0.12);
+      display: flex; flex-direction: column;
+      transition: width 0.22s ease, min-width 0.22s ease;
+      overflow: hidden;
+      height: calc(100vh - 48px); /* CRITICAL FIX (2026-04-17): Leave room for topbar */
+      margin-top: 48px; /* CRITICAL FIX: Push sidebar down below topbar */
+    }
+    .app-sidebar.collapsed { width: 52px; min-width: 52px; }
+    .app-sidebar.collapsed .tab-label,
+    .app-sidebar.collapsed .sidebar-section-label { display: none; }
+    .app-sidebar.collapsed .sidebar-collapse-btn { transform: rotate(180deg); }
+    .sidebar-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 12px 10px; flex-shrink: 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .sidebar-brand { font-size: 1.25em; }
+    .sidebar-collapse-btn {
+      background: none; border: none; color: #475569; cursor: pointer;
+      font-size: 1.1em; padding: 4px 6px; border-radius: 6px;
+      transition: color 0.15s, transform 0.22s, background 0.15s; line-height: 1;
+    }
+    .sidebar-collapse-btn:hover { color: #e2e8f0; background: rgba(255,255,255,0.08); }
+    .sidebar-nav {
+      display: flex; flex-direction: column; gap: 2px; padding: 8px 8px; flex-shrink: 0;
+    }
+    .sidebar-tab {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 10px; border-radius: 8px; border: none;
+      background: transparent; color: #475569;
+      cursor: pointer; font-size: 0.87em; font-weight: 600;
+      text-align: left; width: 100%;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap; overflow: hidden;
+    }
+    .sidebar-tab:hover { background: rgba(255,255,255,0.07); color: #94a3b8; }
+    .sidebar-tab.active { background: rgba(102,126,234,0.18); color: #a5b4fc; }
+    .tab-icon { font-size: 1.05em; flex-shrink: 0; }
+    .tab-label { overflow: hidden; text-overflow: ellipsis; }
+    .sidebar-divider { height: 1px; background: rgba(255,255,255,0.05); margin: 4px 10px 8px; }
+    .sidebar-section-label {
+      padding: 0 14px 4px; font-size: 0.67em; font-weight: 700;
+      color: #334155; text-transform: uppercase; letter-spacing: 0.09em;
+    }
+    .sidebar-project-list {
+      flex: 1; overflow-y: auto; padding: 0 6px;
+      scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.08) transparent;
+      display: none !important; /* Hidden - projects now in topbar dropdown */
+    }
+    .sidebar-section-label {
+      padding: 0 14px 4px; font-size: 0.67em; font-weight: 700;
+      color: #334155; text-transform: uppercase; letter-spacing: 0.09em;
+    }
+    .sidebar-section-label:first-of-type {
+      display: none !important; /* Hide "Projects" label */
+    }
+    .sidebar-project-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 8px; border-radius: 8px; cursor: pointer;
+      font-size: 0.84em; color: #475569; font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap; overflow: hidden;
+    }
+    .sidebar-project-item:hover { background: rgba(255,255,255,0.06); color: #94a3b8; }
+    .sidebar-project-item.active { background: rgba(255,255,255,0.08); color: #e2e8f0; font-weight: 600; }
+    .sidebar-project-item .proj-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .sidebar-project-item .proj-name { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar-project-item .proj-del {
+      margin-left: auto; opacity: 0; font-size: 0.78em;
+      background: none; border: none; color: #94a3b8; cursor: pointer; padding: 2px 4px;
+      transition: opacity 0.15s; flex-shrink: 0;
+    }
+    .sidebar-project-item:hover .proj-del { opacity: 0.5; }
+    .sidebar-project-item .proj-del:hover { opacity: 1 !important; color: #f87171; }
+    .sidebar-new-proj-btn {
+      display: flex; align-items: center; gap: 9px;
+      padding: 8px 10px; margin: 4px 6px 10px;
+      border-radius: 8px; border: 1px dashed rgba(255,255,255,0.08);
+      background: transparent; color: #334155;
+      cursor: pointer; font-size: 0.84em; font-weight: 600;
+      transition: all 0.15s; white-space: nowrap; overflow: hidden;
+      width: calc(100% - 12px);
+    }
+    .sidebar-new-proj-btn:hover { background: rgba(255,255,255,0.05); color: #64748b; border-color: rgba(255,255,255,0.15); }
+
+    /* ── App main ─────────────────────────────────────────────────────── */
+    .app-main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+    .app-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 20px; flex-shrink: 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      background: rgba(10,17,32,0.7);
+    }
+
+    /* ── Light Theme Styles ─────────────────────────────────────────────── */
+    
+    /* Base background and text colors */
+    body.light-theme {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      color: #1e293b;
+    }
+    
+    /* Topbar */
+    body.light-theme .app-topbar {
+      background: rgba(255,255,255,0.95);
+      border-bottom-color: #e2e8f0;
+      backdrop-filter: blur(10px);
+    }
+    body.light-theme .topbar-refresh { color: #475569; }
+    body.light-theme .app-topbar h1 { 
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    body.light-theme .live-indicator { background: #22c55e; }
+    
+    /* Settings & Theme Toggle Buttons */
+    body.light-theme .settings-btn {
+      background: rgba(99,102,241,0.08);
+      border-color: rgba(99,102,241,0.25);
+      color: #475569;
+    }
+    body.light-theme .settings-btn:hover {
+      background: rgba(99,102,241,0.15);
+      border-color: rgba(99,102,241,0.45);
+      color: #3730a3;
+    }
+    body.light-theme .theme-toggle-btn {
+      background: rgba(249,115,22,0.08);
+      border-color: rgba(249,115,22,0.25);
+      color: #9a3412;
+    }
+    body.light-theme .theme-toggle-btn:hover {
+      background: rgba(249,115,22,0.15);
+      border-color: rgba(249,115,22,0.45);
+      color: #7c2d12;
+    }
+    body.light-theme .theme-toggle-btn.active {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-color: rgba(99,102,241,0.5);
+      color: white;
+      box-shadow: 0 0 15px rgba(99,102,241,0.4);
+    }
+    
+    /* Project Selector Dropdown */
+    body.light-theme .project-selector-btn {
+      background: rgba(30,41,59,0.04);
+      border-color: #cbd5e1;
+      color: #334155;
+    }
+    body.light-theme .project-selector-btn:hover {
+      background: rgba(30,41,59,0.06);
+      border-color: #94a3b8;
+    }
+    body.light-theme .project-selector-dropdown {
+      background: white;
+      border-color: #e2e8f0;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    }
+    body.light-theme .project-selector-header {
+      color: #64748b;
+      border-bottom-color: #f1f5f9;
+    }
+    body.light-theme .project-selector-new-btn:hover {
+      background: rgba(99,102,241,0.1);
+      color: #3730a3;
+    }
+    body.light-theme .project-item {
+      color: #334155;
+      border-color: transparent;
+    }
+    body.light-theme .project-item:hover {
+      background: rgba(99,102,241,0.06);
+      border-left-color: #6366f1;
+    }
+    
+    /* Sidebar */
+    body.light-theme .sidebar {
+      background: #ffffff;
+      border-right: 1px solid #e2e8f0;
+    }
+    body.light-theme .sidebar-header span,
+    body.light-theme .sidebar-title { color: #334155; }
+    body.light-theme .sidebar-nav button {
+      background: transparent;
+      color: #64748b;
+    }
+    body.light-theme .sidebar-nav button:hover {
+      background: rgba(99,102,241,0.06);
+      color: #3730a3;
+    }
+    body.light-theme .sidebar-nav button.active {
+      background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(139,92,246,0.08));
+      color: #3730a3;
+    }
+    body.light-theme .sidebar-divider { border-color: #f1f5f9; }
+    
+    /* Kanban Board & Columns */
+    body.light-theme .kanban-board {
+      background: rgba(255,255,255,0.3);
+    }
+    body.light-theme .column {
+      background: #ffffff;
+      border-color: #e2e8f0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    body.light-theme .column-header {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+    }
+    body.light-theme .column-header:hover .col-drag-handle,
+    body.light-theme .column-header:hover .col-delete-btn { color: rgba(255,255,255,0.8); }
+    body.light-theme .column-header:hover .col-delete-btn {
+      background: rgba(255,255,255,0.15);
+      color: white;
+    }
+    
+    /* Column Add Button */
+    body.light-theme .add-column-panel {
+      border-color: #cbd5e1;
+      background: rgba(255,255,255,0.5);
+    }
+    body.light-theme .add-column-panel:hover { border-color: #94a3b8; }
+    body.light-theme .add-col-btn {
+      color: #64748b;
+    }
+    body.light-theme .add-col-btn:hover {
+      color: #6366f1;
+      background: rgba(99,102,241,0.08);
+    }
+    
+    /* Tasks/Cards */
+    body.light-theme .task,
+    body.light-theme .card {
+      background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+      border-color: #e2e8f0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    }
+    body.light-theme .task:hover,
+    body.light-theme .card:hover {
+      transform: translateY(-4px) scale(1.01);
+      box-shadow: 0 12px 35px rgba(99,102,241,0.15), 0 0 0 1px rgba(99,102,241,0.18);
+      border-color: rgba(99,102,241,0.3);
+    }
+    body.light-theme .task-title,
+    body.light-theme .card-title { color: #1e293b; }
+    body.light-theme .task-meta {
+      color: #64748b;
+      border-top-color: rgba(0,0,0,0.04);
+    }
+    
+    /* Agent Badges - Light Theme */
+    body.light-theme .agent-Backend { background: linear-gradient(135deg, rgba(99, 179, 237, 0.1), rgba(66, 153, 225, 0.06)); color: #0284c7; border-color: rgba(99, 179, 237, 0.2); }
+    body.light-theme .agent-Frontend { background: linear-gradient(135deg, rgba(79, 209, 197, 0.1), rgba(56, 189, 176, 0.06)); color: #0d9488; border-color: rgba(79, 209, 197, 0.2); }
+    body.light-theme .agent-QA { background: linear-gradient(135deg, rgba(246, 173, 85, 0.1), rgba(234, 179, 8, 0.06)); color: #b45309; border-color: rgba(246, 173, 85, 0.2); }
+    body.light-theme .agent-DevOps { background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(124, 58, 237, 0.06)); color: #7c3aed; border-color: rgba(139, 92, 246, 0.2); }
+    body.light-theme .agent-Agent { background: linear-gradient(135deg, rgba(168, 85, 247, 0.1), rgba(147, 51, 234, 0.06)); color: #7e22ce; border-color: rgba(168, 85, 247, 0.2); }
+    body.light-theme .agent-User { background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(22, 163, 74, 0.06)); color: #15803d; border-color: rgba(34, 197, 94, 0.2); }
+    body.light-theme .agent-Dev { background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(37, 99, 235, 0.06)); color: #1d4ed8; border-color: rgba(59, 130, 246, 0.2); }
+    
+    /* Add Task Button */
+    body.light-theme .add-task-btn {
+      background: transparent;
+      border-color: #cbd5e1;
+      color: #64748b;
+    }
+    body.light-theme .add-task-btn:hover {
+      border-color: #94a3b8;
+      color: #374151;
+      background: rgba(0,0,0,0.02);
+    }
+    
+    /* Modal Windows */
+    body.light-theme .modal-overlay,
+    body.light-theme .settings-overlay,
+    body.light-theme .proj-modal-overlay {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    body.light-theme .modal,
+    body.light-theme .settings-modal,
+    body.light-theme .proj-modal {
+      background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+      border-color: rgba(99,102,241,0.2);
+      box-shadow: 0 25px 60px rgba(0,0,0,0.15), 0 0 0 1px rgba(255,255,255,0.8) inset;
+    }
+    body.light-theme .modal h3,
+    body.light-theme .settings-modal h2,
+    body.light-theme .proj-modal h3 {
+      background: linear-gradient(135deg, #1e293b 0%, #475569 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    body.light-theme .modal-close,
+    body.light-theme .settings-modal .modal-close {
+      background: rgba(239, 68, 68, 0.1);
+      color: #dc2626;
+    }
+    body.light-theme .modal-close:hover,
+    body.light-theme .settings-modal .modal-close:hover {
+      background: rgba(239, 68, 68, 0.15);
+      color: #b91c1c;
+    }
+    
+    /* Modal Content Pane */
+    body.light-theme .modal-content-pane {
+      border-top-color: #f1f5f9;
+      background: rgba(248, 250, 252, 0.3);
+    }
+    body.light-theme .progress-item {
+      background: white;
+      border-color: #e2e8f0;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    body.light-theme .progress-item:hover { border-color: #cbd5e1; }
+    
+    /* Modal Edit Pane */
+    body.light-theme .modal-edit-pane label {
+      color: #374151;
+    }
+    body.light-theme .modal-edit-pane input,
+    body.light-theme .modal-edit-pane textarea,
+    body.light-theme .modal-edit-pane select {
+      background: white;
+      border-color: #cbd5e1;
+      color: #1f2937;
+    }
+    body.light-theme .modal-edit-pane input:focus,
+    body.light-theme .modal-edit-pane textarea:focus,
+    body.light-theme .modal-edit-pane select:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+    }
+    
+    /* Modal Buttons */
+    body.light-theme .btn-modal-save {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+    }
+    body.light-theme .btn-modal-save:hover {
+      box
+
+    /* ── Project selection button ───────────────────────────────*/
+    .topbar-title {
+      font-size: 1.2em;
+      font-weight: 700;
+      margin: 0;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      border: 2px solid transparent;
+      background-color: rgba(102, 126, 234, 0.1);
+    }
+    .topbar-title:hover {
+      background-color: rgba(102, 126, 234, 0.2);
+      border-color: rgba(102, 126, 234, 0.5);
+      box-shadow: 0 0 15px rgba(102, 126, 234, 0.3);
+    }
+    .topbar-title:active {
+      transform: scale(0.98);
+    }
+    .topbar-title .chevron {
+      font-size: 0.7em;
+      opacity: 0.7;
+      transition: transform 0.15s ease;
+      display: inline-block;
+    }
+    .topbar-title.open .chevron {
+      transform: rotate(180deg);
+    }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .topbar-refresh { font-size: 0.78em; color: #334155; }
+
+    /* Project selector dropdown */
+    .project-selector-dropdown {
+      position: fixed;
+      background: rgba(15, 23, 42, 0.98);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 12px;
+      min-width: 260px;
+      max-height: 380px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      box-shadow: 0 12px 50px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px) scale(0.96);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 10000;
+    }
+    .project-selector-dropdown.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Dropdown scrollbar styling */
+    .project-selector-dropdown::-webkit-scrollbar {
+      width: 6px;
+    }
+    .project-selector-dropdown::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .project-selector-dropdown::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.3);
+      border-radius: 3px;
+    }
+    .project-selector-dropdown::-webkit-scrollbar-thumb:hover {
+      background: rgba(99, 102, 241, 0.5);
+    }
+
+    /* Dropdown arrow */
+    .project-selector-dropdown::before {
+      content: '';
+      position: absolute;
+      top: -8px;
+      left: 24px;
+      width: 16px;
+      height: 16px;
+      background: rgba(15, 23, 42, 0.98);
+      transform: rotate(45deg) translateY(-50%);
+      border-top: 1px solid rgba(99, 102, 241, 0.2);
+      border-left: 1px solid rgba(99, 102, 241, 0.2);
+    }
+    /* Dropdown items */
+    .project-selector-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border-radius: 8px;
+      position: relative;
+    }
+    .project-selector-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .project-selector-item.active {
+      background: rgba(99, 102, 241, 0.18);
+      border-left: 3px solid #6366f1;
+      padding-left: 13px;
+    }
+    .project-selector-item .proj-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+    .project-selector-item:hover .proj-dot {
+      transform: scale(1.2);
+    }
+    .project-selector-item .proj-name {
+      flex: 1;
+      font-size: 0.9em;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .project-selector-item .proj-check {
+      font-size: 1em;
+      opacity: 0;
+      transform: scale(0.5);
+      color: #48bb78;
+      transition: all 0.2s ease;
+    }
+    .project-selector-item.active .proj-check {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .project-selector-item .proj-delete {
+      background: none;
+      border: none;
+      color: #64748b;
+      cursor: pointer;
+      font-size: 1em;
+      padding: 4px 6px;
+      border-radius: 4px;
+      opacity: 0;
+      transform: translateX(5px);
+      transition: all 0.2s ease;
+    }
+    .project-selector-item:hover .proj-delete {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .project-selector-item .proj-delete:hover {
+      background: rgba(248, 113, 113, 0.15);
+      color: #f87171;
+    }
+
+    /* Dropdown header */
+    .project-selector-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      flex-shrink: 0;
+    }
+    .project-selector-header span {
+      font-size: 0.68em;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #64748b;
+    }
+    .project-selector-new-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9em;
+      color: #64748b;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+    .project-selector-new-btn:hover {
+      background: rgba(99, 102, 241, 0.15);
+      color: #a5b4fc;
+    }
+    .chat-toggle-topbar {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px; color: #64748b; padding: 5px 9px;
+      cursor: pointer; font-size: 0.95em; transition: background 0.15s, color 0.15s;
+    }
+    .chat-toggle-topbar:hover { background: rgba(255,255,255,0.1); color: #94a3b8; }
+
+    /* ── Tab panels ───────────────────────────────────────────────────── */
+    .tab-panel { flex: 1; min-height: 0; overflow: hidden; }
+    /* Board panel: columns scroll horizontally inside it */
+    #panelBoard { display: flex; flex-direction: column; overflow: hidden; }
+    #panelBoard > .board { flex: 1; overflow-x: auto; overflow-y: auto; padding: 16px 20px 8px; min-height: 0; align-items: flex-start; }
+    #panelBoard .column { max-height: calc(100vh - 170px); }
+    #panelBoard > .events-panel { flex-shrink: 0; max-width: none; margin: 0; border-radius: 0; border-top: 1px solid rgba(255,255,255,0.04); padding: 14px 20px; overflow-y: auto; max-height: 160px; }
+    #panelBoard > .events-panel h3 { margin-bottom: 8px; }
+
+    /* ── Overview panel ───────────────────────────────────────────────── */
+    .overview-wrap { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+    .overview-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 20px; flex-shrink: 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      background: rgba(10,17,32,0.5);
+    }
+    .overview-filename { font-size: 0.8em; color: #475569; font-family: monospace; }
+    .overview-toolbar-actions { display: flex; gap: 8px; }
+    .btn-preview-toggle {
+      padding: 5px 12px; border-radius: 7px; font-size: 0.8em; font-weight: 600;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      color: #64748b; cursor: pointer; transition: all 0.15s;
+    }
+    .btn-preview-toggle:hover, .btn-preview-toggle.active {
+      background: rgba(99,102,241,0.18); color: #a5b4fc; border-color: rgba(99,102,241,0.3);
+    }
+    .btn-save-overview {
+      padding: 5px 16px; border-radius: 7px; font-size: 0.8em; font-weight: 700;
+      background: #667eea; border: none; color: #fff; cursor: pointer; transition: background 0.15s;
+    }
+    .btn-save-overview:hover { background: #5a67d8; }
+    .btn-save-overview.saved { background: #48bb78; }
+    .overview-split { display: flex; flex: 1; overflow: hidden; min-height: 0; }
+    .overview-textarea {
+      flex: 1; background: rgba(8,14,26,0.9); border: none; border-right: 1px solid rgba(255,255,255,0.06);
+      color: #e2e8f0; padding: 20px 22px; font-family: 'Monaco','Menlo','Consolas',monospace;
+      font-size: 0.88em; line-height: 1.75; resize: none; outline: none; tab-size: 2; overflow-y: auto;
+    }
+    .overview-preview {
+      flex: 1; padding: 20px 28px; overflow-y: auto;
+      background: rgba(12,20,36,0.6); color: #cbd5e1; font-size: 0.9em; line-height: 1.75;
+    }
+    .overview-preview h1 { color: #e2e8f0; font-size: 1.5em; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px; margin: 1.4em 0 0.6em; }
+    .overview-preview h2 { color: #e2e8f0; font-size: 1.2em; margin: 1.2em 0 0.5em; }
+    .overview-preview h3 { color: #cbd5e1; font-size: 1em; margin: 1em 0 0.4em; }
+    .overview-preview code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 4px; font-family: monospace; font-size: 0.86em; }
+    .overview-preview pre { background: rgba(0,0,0,0.35); border-radius: 8px; padding: 12px 16px; overflow-x: auto; }
+    .overview-preview pre code { background: none; padding: 0; }
+    .overview-preview a { color: #818cf8; }
+    .overview-preview ul, .overview-preview ol { padding-left: 1.4em; }
+    .overview-preview li { margin-bottom: 0.2em; }
+    .overview-preview blockquote { border-left: 3px solid #667eea; margin: 0 0 1em; padding: 8px 16px; color: #94a3b8; background: rgba(102,126,234,0.06); border-radius: 0 6px 6px 0; }
+    .overview-preview table { border-collapse: collapse; width: 100%; margin-bottom: 1em; }
+    .overview-preview th, .overview-preview td { border: 1px solid rgba(255,255,255,0.1); padding: 6px 12px; text-align: left; }
+    .overview-preview th { background: rgba(255,255,255,0.05); }
+    .overview-split.preview-only .overview-textarea { display: none; }
+    .overview-split.preview-only .overview-preview { flex: 1; }
+
+    /* ── Project bar ──────────────────────────────────────────────────── */
+    .project-bar {
+      display: flex; align-items: center; gap: 6px;
+      padding: 10px 24px 0; overflow-x: auto; flex-shrink: 0;
+      scrollbar-width: none;
+    }
+    .project-bar::-webkit-scrollbar { display: none; }
+    .project-tab {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 14px; border-radius: 20px; font-size: 0.82em; font-weight: 600;
+      cursor: pointer; border: 2px solid transparent; white-space: nowrap;
+      background: rgba(255,255,255,0.06);
+      color: #94a3b8; transition: all 0.18s;
+      position: relative;
+    }
+    .project-tab:hover { background: rgba(255,255,255,0.12); color: #e2e8f0; }
+    .project-tab.active {
+      color: #fff; border-color: var(--proj-color, #667eea);
+      background: rgba(102,126,234,0.18);
+      box-shadow: 0 0 0 3px rgba(102,126,234,0.12);
+    }
+    .project-tab .proj-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--proj-color, #667eea); flex-shrink: 0;
+    }
+    .project-tab .proj-delete {
+      margin-left: 2px; opacity: 0; font-size: 0.9em; line-height: 1;
+      background: none; border: none; color: inherit; cursor: pointer;
+      padding: 0 2px; transition: opacity 0.15s;
+    }
+    .project-tab:hover .proj-delete { opacity: 0.6; }
+    .project-tab .proj-delete:hover { opacity: 1 !important; color: #f87171; }
+    .new-project-btn {
+      padding: 6px 12px; border-radius: 20px; font-size: 0.82em; font-weight: 600;
+      cursor: pointer; background: rgba(255,255,255,0.05);
+      border: 1px dashed rgba(255,255,255,0.2); color: #64748b;
+      transition: all 0.18s; white-space: nowrap; flex-shrink: 0;
+    }
+    .new-project-btn:hover { background: rgba(255,255,255,0.1); color: #94a3b8; border-color: rgba(255,255,255,0.35); }
+
+    /* ── New-project modal ────────────────────────────────────────────── */
+    .proj-modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 1100;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .proj-modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .proj-modal {
+      background: #1e293b; border: 1px solid rgba(99,102,241,0.25);
+      border-radius: 16px; padding: 28px 32px; min-width: 340px; max-width: 420px; width: 90%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    .proj-modal h3 { margin-bottom: 20px; font-size: 1.1em; color: #e2e8f0; }
+    .proj-modal .proj-field { margin-bottom: 14px; }
+    .proj-modal label { display: block; font-size: 0.78em; color: #64748b; margin-bottom: 5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .proj-modal input[type="text"] {
+      width: 100%; background: rgba(15,23,42,0.8); border: 1px solid rgba(99,102,241,0.25);
+      border-radius: 8px; color: #e2e8f0; padding: 9px 12px; font-size: 0.9em;
+      outline: none; font-family: inherit; transition: border-color 0.2s;
+    }
+    .proj-modal input[type="text"]:focus { border-color: rgba(99,102,241,0.6); }
+    .proj-modal .color-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .proj-modal .color-swatch {
+      width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
+      border: 2px solid transparent; transition: transform 0.15s, border-color 0.15s;
+    }
+    .proj-modal .color-swatch:hover { transform: scale(1.15); }
+    .proj-modal .color-swatch.selected { border-color: #fff; transform: scale(1.15); }
+    .proj-modal .modal-actions { display: flex; gap: 10px; margin-top: 22px; justify-content: flex-end; }
+    .proj-modal .btn-create {
+      padding: 9px 22px; border-radius: 8px; background: #667eea;
+      color: #fff; border: none; cursor: pointer; font-weight: 600; font-size: 0.88em;
+      transition: background 0.2s;
+    }
+    .proj-modal .btn-create:hover { background: #5a67d8; }
+    .proj-modal .btn-cancel {
+      padding: 9px 16px; border-radius: 8px; background: rgba(255,255,255,0.06);
+      color: #94a3b8; border: none; cursor: pointer; font-size: 0.88em;
+    }
+
+    /* ─── Chat Panel ─────────────────────────────────────────────────── */
+    .chat-panel-wrapper {
+      display: flex !important;
+      align-items: stretch !important;
+      position: fixed !important; /* FIXED (2026-04-21): Absolute positioning to escape flex container */
+      right: 0 !important; top: 48px !important; bottom: 0 !important; /* Anchor below topbar, full height */
+      width: 600px !important; /* FIXED (2026-04-21): Constrain width to prevent blocking kanban board */
+      max-width: calc(100vw - 800px) !important; /* Ensure enough space for kanban board on left */
+      transition: none;
+      z-index: 999 !important; /* Above content but below dropdowns (z=1500) */
+    }
+    .chat-panel-resize-handle {
+      position: absolute; left: -6px; top: 0; bottom: 0;
+      width: 12px; cursor: ew-resize;
+      z-index: 10;
+      background: linear-gradient(to right, rgba(99,102,241,0.2), transparent);
+    }
+    .chat-panel-resize-handle:hover,
+    .chat-panel-resize-handle.resizing {
+      background: linear-gradient(to right, rgba(99,102,241,0.5), rgba(99,102,241,0.1));
+    }
+    .chat-panel {
+      width: 300px; min-width: 180px; max-width: 600px;
+      background: rgba(10,17,32,0.98);
+      border-left: 1px solid rgba(99,102,241,0.15);
+      display: flex; flex-direction: column; 
+      height: 100%; /* Full viewport height below topbar */
+    }
+    .chat-panel.collapsed { width: 44px !important; min-width: 44px !important; flex-shrink: 0; }
+    .chat-panel.collapsed .chat-panel-body,
+    .chat-panel.collapsed .chat-panel-header-title { display: none; }
+    .chat-panel.collapsed .chat-panel-collapsed-label { display: flex; }
+    .chat-panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 12px; border-bottom: 1px solid rgba(99,102,241,0.15);
+      flex-shrink: 0; background: rgba(99,102,241,0.06); gap: 6px;
+    }
+    .chat-panel-header-title { display: flex; align-items: center; gap: 7px; overflow: hidden; flex: 1; }
+    .chat-panel-icon { font-size: 0.95em; flex-shrink: 0; }
+    .chat-panel-project {
+      font-size: 0.8em; font-weight: 600; color: #a5b4fc;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .chat-panel-collapse {
+      background: none; border: none; color: #64748b; cursor: pointer;
+      width: 26px; height: 26px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1em; transition: all 0.15s; flex-shrink: 0;
+    }
+    .chat-panel-collapse:hover { background: rgba(99,102,241,0.15); color: #a5b4fc; }
+    .chat-panel.collapsed .chat-panel-collapse { transform: rotate(180deg); }
+    .chat-panel-collapsed-label {
+      display: none; flex-direction: column; align-items: center;
+      padding: 16px 0; gap: 8px; cursor: pointer; flex: 1;
+    }
+    .chat-panel-collapsed-label span:first-child { font-size: 1.1em; }
+    .chat-panel-collapsed-label span:last-child {
+      font-size: 0.65em; color: #475569; writing-mode: vertical-rl;
+      transform: rotate(180deg); letter-spacing: 0.06em;
+    }
+    .chat-panel-body { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .chat-msgs {
+      flex: 1; overflow-y: auto; padding: 10px 8px;
+      display: flex; flex-direction: column; gap: 8px; scroll-behavior: smooth;
+    }
+    .chat-msgs::-webkit-scrollbar { width: 3px; }
+    .chat-msgs::-webkit-scrollbar-thumb { background: rgba(99,102,241,0.2); border-radius: 2px; }
+    .chat-msg { display: flex; flex-direction: column; max-width: 93%; }
+    .chat-msg--agent { align-self: flex-start; }
+    .chat-msg--user  { align-self: flex-end; }
+    .chat-msg--system { align-self: center; max-width: 100%; }
+    .chat-msg-meta {
+      display: flex; align-items: center; gap: 4px;
+      margin-bottom: 2px; font-size: 0.7em;
+    }
+    .chat-msg--user .chat-msg-meta { flex-direction: row-reverse; }
+    .chat-msg-name { font-weight: 600; }
+    .chat-msg-time { color: #475569; }
+    .chat-msg-bubble {
+      padding: 7px 11px; border-radius: 14px;
+      font-size: 0.83em; line-height: 1.55; word-break: break-word;
+      animation: chatMsgIn 0.18s ease-out;
+    }
+    @keyframes chatMsgIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .chat-msg--agent .chat-msg-bubble {
+      background: rgba(30,41,59,0.85); border: 1px solid rgba(99,102,241,0.12);
+      color: #e2e8f0; border-top-left-radius: 3px;
+    }
+    .chat-msg--user .chat-msg-bubble {
+      background: linear-gradient(135deg,rgba(99,102,241,0.45),rgba(139,92,246,0.4));
+      border: 1px solid rgba(139,92,246,0.25);
+      color: #f1f5f9; border-top-right-radius: 3px;
+    }
+    .chat-msg--system .chat-msg-bubble {
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+      color: #475569; font-size: 0.75em; padding: 3px 10px;
+      border-radius: 20px; text-align: center;
+    }
+    .chat-mention {
+      background: rgba(99,102,241,0.18); border: 1px solid rgba(99,102,241,0.32);
+      border-radius: 3px; padding: 0 3px; color: #a5b4fc; font-weight: 600; font-size: 0.92em;
+    }
+    .chat-typing {
+      padding: 4px 10px; font-size: 0.73em;
+      color: #475569; font-style: italic; min-height: 20px; flex-shrink: 0;
+    }
+    .typing-dots { display: inline-flex; gap: 3px; align-items: center; margin-right: 4px; }
+    .typing-dots span {
+      width: 4px; height: 4px; border-radius: 50%;
+      background: #475569; animation: typingPulse 1.2s infinite;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingPulse {
+      0%,60%,100% { transform: translateY(0); opacity: 0.4; }
+      30% { transform: translateY(-4px); opacity: 1; }
+    }
+    .chat-input-area {
+      padding: 8px; border-top: 1px solid rgba(99,102,241,0.12);
+      background: rgba(15,23,42,0.85); flex-shrink: 0; position: relative;
+    }
+    .mention-suggestions {
+      display: none; position: absolute; bottom: 100%; left: 8px; right: 8px;
+      background: rgba(15,23,42,0.98); border: 1px solid rgba(99,102,241,0.28);
+      border-radius: 8px; overflow: hidden;
+      box-shadow: 0 -6px 20px rgba(0,0,0,0.4); z-index: 10;
+    }
+    .mention-item {
+      padding: 7px 11px; cursor: pointer; font-size: 0.82em;
+      display: flex; align-items: center; gap: 7px;
+      color: #e2e8f0; transition: background 0.1s;
+    }
+    .mention-item:hover, .mention-item.active { background: rgba(99,102,241,0.2); }
+    .mention-item-name { font-weight: 600; color: #a5b4fc; }
+    .chat-input-row { display: flex; gap: 5px; align-items: flex-end; }
+    .chat-textarea-wrapper {
+      flex: 1; position: relative; min-height: 34px;
+    }
+    .chat-textarea {
+      width: 100%; background: rgba(30,41,59,0.8);
+      border: 1px solid rgba(99,102,241,0.18);
+      border-radius: 11px; color: #e2e8f0;
+      padding: 7px 11px; font-size: 0.83em; font-family: inherit;
+      outline: none; resize: none; min-height: 34px; max-height: 500px;
+      line-height: 1.5; overflow-y: auto; transition: border-color 0.2s, height 0.1s;
+    }
+    .chat-textarea-resize-handle {
+      position: absolute; top: -4px; left: 0; right: 0;
+      height: 8px; cursor: ns-resize;
+      background: linear-gradient(to bottom, rgba(99,102,241,0.3), transparent);
+      border-radius: 6px 6px 0 0;
+    }
+    .chat-textarea-resize-handle:hover {
+      background: linear-gradient(to bottom, rgba(99,102,241,0.5), rgba(99,102,241,0.1));
+    }
+    .chat-textarea:focus { border-color: rgba(99,102,241,0.45); }
+    .chat-textarea::placeholder { color: #475569; }
+    .chat-panel .chat-send-btn { width: 34px; height: 34px; font-size: 0.85em; }
+    .chat-input-hint { font-size: 0.65em; color: #334155; margin-top: 4px; text-align: center; }
+    .chat-day-divider { text-align: center; font-size: 0.68em; color: #475569; margin: 4px 0; }
     </style>
 </head>
 <body>
-  <!-- Chat Sidebar Overlay -->
-  <div class="sidebar-overlay" id="chat-overlay"></div>
+  <!-- App layout: left sidebar + main content + chat panel -->
+  <div class="app-layout">
 
-  <!-- Chat Sidebar -->
-  <aside class="chat-sidebar" id="chat-sidebar">
-    <header class="chat-sidebar-header">
-      <h3>Agent Chat</h3>
-      <button class="chat-sidebar-close" onclick="toggleChatSidebar()">&times;</button>
-    </header>
-    
-    <div class="chat-container">
-      <!-- Agent Selector -->
-      <div style="padding: 12px 16px; border-bottom: 1px solid rgba(99, 102, 241, 0.2); flex-shrink: 0;">
-        <select id="agent-select" class="chat-agent-select"
-          style="width: 100%; background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 8px; color: #e2e8f0; padding: 10px 14px; font-size: 0.9em; outline: none; cursor: pointer;">
-          <option value="">Select an agent...</option>
-        </select>
+    <!-- Left sidebar -->
+    <aside class="app-sidebar" id="appSidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-brand">⚡</span>
+        <button class="sidebar-collapse-btn" id="sidebarCollapseBtn"
+                onclick="toggleSidebar()" title="Collapse sidebar">‹</button>
       </div>
-      
-      <!-- Messages Area -->
-      <div class="chat-messages" id="chat-message-area">
-        <div class="welcome-message" style="text-align: center; padding: 40px 20px; color: #64748b;">
-          <p style="font-size: 2em; margin-bottom: 12px;">👋</p>
-          <p>Select an agent to start chatting...</p>
+      <nav class="sidebar-nav">
+        <button class="sidebar-tab" id="tabBtnOverview" onclick="switchTab('overview')">
+          <span class="tab-icon">📋</span><span class="tab-label">Overview</span>
+        </button>
+        <button class="sidebar-tab active" id="tabBtnBoard" onclick="switchTab('board')">
+          <span class="tab-icon">🗂</span><span class="tab-label">Board</span>
+        </button>
+      </nav>
+      <div class="sidebar-divider"></div>
+      <!-- Project selection moved to topbar dropdown -->
+      <div style="padding: 10px 14px; color: #475569; font-size: 0.8em; text-align: center;">
+        Click the title above to select a project
+      </div>
+    </aside>
+
+    <!-- Main area -->
+    <div class="app-main">
+      <div class="app-topbar">
+        <h1 id="projectTitle" class="topbar-title" onclick="toggleProjectSelector(event)">
+          Board
+          <span class="chevron">▼</span>
+        </h1>
+        <!-- Project Selector Dropdown -->
+        <div class="project-selector-dropdown" id="projectSelectorDropdown">
+          <div class="project-selector-header">
+            <span>Projects</span>
+            <button class="project-selector-new-btn" onclick="event.stopPropagation(); showNewProjectModalFromSelector()">＋ New</button>
+          </div>
+          <div id="projectSelectorList">
+            <!-- Projects rendered by JS -->
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="live-indicator"></span>
+          <span class="topbar-refresh">Auto-refreshing • <span id="lastUpdate">Never</span></span>
+          <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle light/dark mode">
+            <span class="icon moon-icon">🌙</span>
+            <span class="icon sun-icon" style="display:none;">☀️</span>
+          </button>
+          <button class="settings-btn" onclick="openSettings()">⚙ Settings</button>
         </div>
       </div>
-      
-      <!-- Input Area -->
-      <form class="chat-input-container" id="chat-form">
-        <div class="chat-input-wrapper">
-          <textarea id="chat-message-input" placeholder="Type a message..."
-            style="flex: 1; background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 20px; color: #e2e8f0; padding: 10px 16px; font-size: 0.9em; outline: none; resize: none; min-height: 44px; max-height: 120px; line-height: 1.5; overflow-y: hidden;"></textarea>
-          <button type="submit" class="chat-send-btn">➤</button>
-        </div>
-      </form>
-    </div>
-  </aside>
-  <!-- Sidebar Overlay -->
-  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleChatSidebar()"></div>
 
-  <!-- Chat Sidebar -->
-  <div class="chat-sidebar" id="chatSidebar">
-    <div class="chat-sidebar-header">
-      <h3>AI Agent Communication</h3>
-      <button class="chat-sidebar-close" onclick="toggleChatSidebar()">✕</button>
-    </div>
-    <div class="chat-container">
-      <div class="chat-messages" id="chatMessages">
-        <!-- Chat messages will be loaded here -->
+  <!-- New-project modal -->
+  <div class="proj-modal-overlay" id="projModalOverlay" onclick="handleProjOverlayClick(event)">
+    <div class="proj-modal">
+      <h3>New Project</h3>
+      <div class="proj-field">
+        <label>Project name</label>
+        <input type="text" id="projNameInput" placeholder="e.g. Backend Revamp" maxlength="60"
+               onkeydown="if(event.key==='Enter') createProject(); if(event.key==='Escape') closeProjModal();">
       </div>
-      <div class="chat-input-container">
-        <form class="chat-input-wrapper" id="chatForm" onsubmit="sendChatMessage(event)">
-          <input type="text" class="chat-input" id="chatInput" placeholder="Type a message..." autocomplete="off">
-          <button type="submit" class="chat-send-btn">➤</button>
-        </form>
+      <div class="proj-field">
+        <label>Color</label>
+        <div class="color-row" id="projColorRow"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeProjModal()">Cancel</button>
+        <button class="btn-create" onclick="createProject()">Create</button>
       </div>
     </div>
   </div>
-
-  <!-- Chat Toggle Button -->
-  <button class="chat-toggle-btn" id="chatToggleBtn" onclick="toggleChatSidebar()" title="Toggle chat">
-    💬
-  </button>
-
-  <div class="main-content">
-    <h1>🚀 AI Agent Kanban Board</h1>
-    <div class="timestamp">
-      <span class="live-indicator"></span>
-      Auto-refreshing every 2s • <span id="lastUpdate">Never</span>
-      &nbsp;&nbsp;
-      <button class="settings-btn" onclick="openSettings()">⚙ Settings</button>
-    </div>
-  </header>
 
   <!-- Settings Modal -->
   <div class="settings-overlay" id="settingsOverlay" onclick="handleSettingsOverlayClick(event)">
@@ -1175,14 +2132,75 @@
     </div>
   </div>
 
-  <div class="board" id="board">
-    <!-- Columns generated by JS -->
-  </div>
+      <!-- Board tab panel -->
+      <div class="tab-panel" id="panelBoard">
+        <div class="board" id="board"><!-- columns injected by JS --></div>
+        <div class="events-panel">
+          <h3>📜 Recent Events</h3>
+          <div id="eventsList"></div>
+        </div>
+      </div>
 
-  <div class="events-panel">
-    <h3>📜 Recent Events</h3>
-    <div id="eventsList"></div>
-  </div>
+      <!-- Overview tab panel -->
+      <div class="tab-panel" id="panelOverview" style="display:none">
+        <div class="overview-wrap">
+          <div class="overview-toolbar">
+            <span class="overview-filename" id="overviewFilename">📄 overview.md</span>
+            <div class="overview-toolbar-actions">
+              <button class="btn-preview-toggle" id="btnTogglePreview" onclick="togglePreviewMode()">👁 Preview</button>
+              <button class="btn-save-overview" id="btnSaveOverview" onclick="saveOverview()">💾 Save</button>
+            </div>
+          </div>
+          <div class="overview-split" id="overviewSplit">
+            <textarea class="overview-textarea" id="overviewEditor"
+                      placeholder="# Project Overview&#10;&#10;Write your project overview here using Markdown..."
+                      oninput="updateOverviewPreview()"></textarea>
+            <div class="overview-preview" id="overviewPreview"></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /.app-main -->
+
+    <!-- ─── Chat Panel — permanent, per-project agent communication ─── -->
+    <div class="chat-panel-wrapper" id="chatPanelWrapper" style="position: fixed !important; right: 0 !important; top: 48px !important; bottom: 0 !important; width: 600px !important; max-width: calc(100vw - 800px) !important; z-index: 999 !important;"><!-- INLINE FIX (2026-04-21): Force fixed position and constrained width to prevent blocking kanban board -->
+      <div class="chat-panel-resize-handle" id="chatPanelResizeHandle"></div>
+      <div class="chat-panel" id="chatPanel">
+      <div class="chat-panel-header">
+        <div class="chat-panel-header-title">
+          <span class="chat-panel-icon">💬</span>
+          <span class="chat-panel-project" id="chatPanelProject">Agent Chat</span>
+        </div>
+        <button class="chat-panel-collapse" id="chatPanelCollapseBtn"
+                onclick="toggleChatPanel()" title="Collapse chat">‹</button>
+      </div>
+      <div class="chat-panel-collapsed-label" onclick="toggleChatPanel()">
+        <span>💬</span>
+        <span>Chat</span>
+      </div>
+      <div class="chat-panel-body">
+        <div class="chat-msgs" id="chatMsgs">
+          <!-- messages injected by JS -->
+        </div>
+        <div class="chat-typing" id="chatTyping"></div>
+        <div class="chat-input-area">
+          <div class="mention-suggestions" id="mentionSuggestions"></div>
+          <div class="chat-input-row">
+            <div class="chat-textarea-wrapper" id="chatTextareaWrapper">
+              <div class="chat-textarea-resize-handle" id="chatResizeHandle"></div>
+              <textarea class="chat-textarea" id="chatInput"
+                placeholder="Message agents… @name to mention"
+                rows="1"></textarea>
+            </div>
+            <button class="chat-send-btn" onclick="submitChatMessage()">➤</button>
+          </div>
+          <div class="chat-input-hint">Enter to send · Shift+Enter for new line</div>
+        </div>
+      </div>
+    </div>
+    </div><!-- /.chat-panel-wrapper -->
+
+  </div><!-- /.app-layout -->
 
   <!-- Card Progress Modal -->
   <div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
@@ -1238,276 +2256,854 @@
   </div>
 
   <script>
-    // ─── Chat Sidebar State and Functions ─────────────────────────────
-    let chatWebSocket = null;
-    let connectedAgents = new Map();
-    let typingTimeouts = new Map();
-    const TYPING_TIMEOUT = 2000;
+    // ─── Project State ────────────────────────────────────────────────
+    let currentProjectId   = null;
+    let currentProjects    = [];
+    const PROJECT_COLORS   = ['#667eea','#48bb78','#f6ad55','#f87171','#4fd1c5','#a78bfa','#fbbf24','#f9a8d4','#60a5fa','#34d399'];
+    let selectedProjColor  = PROJECT_COLORS[0];
 
-    function toggleChatSidebar() {
-      const sidebar = document.getElementById('chat-sidebar');
-      if (!sidebar) return;
-      
-      sidebar.classList.toggle('open');
-      
-      // Lock/unlock body scroll when sidebar is open/closed
-      if (sidebar.classList.contains('open')) {
-        document.body.style.overflow = 'hidden';
-        // Focus on message input after a short delay
-        setTimeout(() => {
-          const input = document.getElementById('chat-message-input');
-          if (input) input.focus();
-        }, 100);
-      } else {
-        document.body.style.overflow = '';
-      }
-    }
+    // Expose state variables to window for testing/debugging (E2E tests)
+    Object.defineProperty(window, 'currentProjectId', {
+      get: () => currentProjectId,
+      configurable: true
+    });
 
-    // Connect to WebSocket for real-time chat
-    function connectWebSocket() {
-      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsUrl = `${protocol}//${window.location.host}/chat`;
-      
-      console.log('Connecting to chat WebSocket:', wsUrl);
-      
+    // Expose state variables to window for testing/debugging (E2E tests)
+    Object.defineProperty(window, 'currentProjectId', {
+      get: () => currentProjectId,
+      configurable: true
+    });
+
+    async function loadProjects() {
+      console.log('[loadProjects] START - currentProjectId BEFORE:', currentProjectId);
       try {
-        chatWebSocket = new WebSocket(wsUrl);
+        const res = await fetch('/api/projects');
+        if (!res.ok) return;
+        const { projects } = await res.json();
+        console.log('[loadProjects] Fetched projects:', projects.length, 'items');
         
-        chatWebSocket.onopen = () => {
-          console.log('Chat WebSocket connected');
-        };
-        
-        chatWebSocket.onmessage = (event) => {
-          const data = JSON.parse(event.data);
-          handleWebSocketMessage(data);
-        };
-        
-        chatWebSocket.onerror = (error) => {
-          console.error('Chat WebSocket error:', error);
-        };
-        
-        chatWebSocket.onclose = () => {
-          console.log('Chat WebSocket disconnected, reconnecting in 3s...');
-          setTimeout(connectWebSocket, 3000);
-        };
-      } catch (error) {
-        console.error('Failed to connect to WebSocket:', error);
-      }
-    }
-
-    function handleWebSocketMessage(data) {
-      switch (data.type) {
-        case 'agents':
-          updateConnectedAgents(new Map(data.agents.map(a => [a.id, a.name])));
-          break;
-        case 'message':
-          appendMessage({
-            id: data.message.id,
-            text: data.message.text,
-            agentName: connectedAgents.get(data.agentId) || 'Unknown',
-            timestamp: new Date(),
-            isOwn: false
-          });
-          break;
-        case 'typing':
-          handleTypingEvent(data.agentId, true);
-          break;
-        case 'stop_typing':
-          handleTypingEvent(data.agentId, false);
-          break;
-      }
-    }
-
-    function updateConnectedAgents(agents) {
-      connectedAgents = agents;
-      const select = document.getElementById('agent-select');
-      if (!select) return;
-      
-      // Save current selection
-      const currentValue = select.value;
-      
-      // Rebuild options
-      let optionsHtml = '<option value="">Select an agent...</option>';
-      agents.forEach(([id, name]) => {
-        optionsHtml += `<option value="${id}">${name}</option>`;
-      });
-      select.innerHTML = optionsHtml;
-      
-      // Restore selection if still valid
-      if (agents.has(currentValue)) {
-        select.value = currentValue;
-      }
-    }
-
-    function handleTypingEvent(agentId, isTyping) {
-      const agentName = connectedAgents.get(agentId);
-      if (!agentName) return;
-      
-      // Clear existing timeout for this agent
-      if (typingTimeouts.has(agentId)) {
-        clearTimeout(typingTimeouts.get(agentId));
-      }
-      
-      if (!isTyping) {
-        typingTimeouts.delete(agentId);
-        showTypingIndicator(agentName, false);
-      } else {
-        // Set timeout to auto-clear typing indicator
-        const timeout = setTimeout(() => {
-          handleTypingEvent(agentId, false);
-        }, TYPING_TIMEOUT);
-        typingTimeouts.set(agentId, timeout);
-        showTypingIndicator(agentName, true);
-      }
-    }
-
-    function showTypingIndicator(agentName, showing) {
-      let indicator = document.getElementById('typing-indicator');
-      
-      if (showing) {
-        if (!indicator) {
-          const messagesDiv = document.getElementById('chat-message-area');
-          if (messagesDiv) {
-            indicator = document.createElement('div');
-            indicator.id = 'typing-indicator';
-            indicator.className = 'typing-indicator';
-            indicator.innerHTML = `<small style="color: #64748b; font-style: italic;">${agentName} is typing...</small>`;
-            messagesDiv.appendChild(indicator);
+        // CRITICAL: Validate each project has a valid ID before storing
+        currentProjects = (projects || []).filter(p => {
+          if (!p.id) {
+            console.error('[loadProjects] Project missing ID, skipping:', p);
+            return false;
           }
-        } else {
-          const nameSpan = indicator.querySelector('small');
-          if (nameSpan) nameSpan.innerHTML = `<span style="color: #64748b; font-style: italic;">${agentName} is typing...</span>`;
-        }
-      } else {
-        if (indicator) {
-          indicator.remove();
-        }
-      }
-    }
-
-    // Append a message to the chat
-    function appendMessage(message) {
-      const container = document.getElementById('chat-message-area');
-      if (!container) return;
-      
-      // Remove welcome message if it exists
-      const welcomeMsg = container.querySelector('.welcome-message');
-      if (welcomeMsg) welcomeMsg.remove();
-      
-      const msgDiv = document.createElement('div');
-      msgDiv.className = `chat-message ${message.isOwn ? 'own' : ''}`;
-      
-      const timeStr = message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const agentNameHtml = !message.isOwn 
-        ? `<span class="agent-name" style="color: ${getAgentColor(message.agentName)}; font-weight: 600;">${escapeHtml(message.agentName)}</span>` 
-        : '';
-      
-      msgDiv.innerHTML = `
-        ${agentNameHtml}
-        <div class="message-content" style="background: ${message.isOwn ? 'rgba(99, 102, 241, 0.2)' : 'rgba(30, 41, 59, 0.8)'}; padding: 10px 14px; border-radius: 12px;">${escapeHtml(message.text)}</div>
-        <small class="message-time" style="color: #64748b; margin-left: 4px; font-size: 0.75em;">${timeStr}</small>
-      `;
-      
-      container.appendChild(msgDiv);
-      scrollToBottom();
-    }
-
-    function scrollToBottom() {
-      const container = document.getElementById('chat-message-area');
-      if (container) {
-        container.scrollTop = container.scrollHeight;
-      }
-    }
-
-    // Send a chat message
-    async function sendMessage(agentId, text) {
-      if (!agentId || !text.trim()) return;
-      
-      try {
-        const response = await fetch('/api/chat/send', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ agentId, text: text.trim() })
+          return true;
         });
         
-        if (!response.ok) throw new Error('Failed to send message');
-        
-        // Add own message to chat
-        appendMessage({
-          id: Date.now().toString(),
-          text: text,
-          agentName: 'You',
-          timestamp: new Date(),
-          isOwn: true
-        });
-        
-        // Clear input
-        const input = document.getElementById('chat-message-input');
-        if (input) {
-          input.value = '';
-          input.style.height = 'auto';
-        }
-      } catch (error) {
-        console.error('Error sending message:', error);
-      }
-    }
-
-    // Get a consistent color for an agent name
-    function getAgentColor(name) {
-      const colors = ['#63b3ed', '#4fd1c5', '#f6ad55', '#a78bfa', '#f87171', '#68d391', '#f9a8d4'];
-      let hash = 0;
-      for (let i = 0; i < name.length; i++) {
-        hash = ((hash << 5) - hash + name.charCodeAt(i)) | 0;
-      }
-      return colors[Math.abs(hash) % colors.length];
-    }
-
-    // ─── Chat Sidebar Initialization ─────────────────────────────
-    function initChatSidebar() {
-      const form = document.getElementById('chat-form');
-      if (form) {
-        form.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          
-          // Remove typing indicator for current user
-          const indicator = document.getElementById('typing-indicator');
-          if (indicator) indicator.remove();
-          
-          const agentSelect = document.getElementById('agent-select');
-          const input = document.getElementById('chat-message-input');
-          const agentId = agentSelect ? agentSelect.value : '';
-          const text = input ? input.value : '';
-          
-          if (agentId && text.trim()) {
-            await sendMessage(agentId, text);
+        // Try to restore previously selected project from localStorage
+        const savedProjectId = localStorage.getItem('selectedProjectId');
+        if (savedProjectId) {
+          console.log('[loadProjects] Found saved projectId in localStorage:', savedProjectId);
+          const savedProjExists = currentProjects.find(p => p.id === savedProjectId);
+          if (savedProjExists) {
+            console.log('[loadProjects] Restoring saved project from localStorage:', savedProjectId);
+            currentProjectId = savedProjectId;
+          } else {
+            console.log('[loadProjects] Saved project no longer exists, will use default');
           }
-        });
+        }
+        
+        // Default to first project if none selected yet
+        if (!currentProjectId && currentProjects.length > 0) {
+          const defaultProj = currentProjects[0];
+          console.log('[loadProjects] Setting default project (first):', defaultProj.id, '- name:', defaultProj.name);
+          currentProjectId = defaultProj.id;
+        }
+        
+        // CRITICAL: Sanity check - ensure currentProjectId points to a REAL project
+        if (currentProjectId) {
+          const validProj = currentProjects.find(p => p.id === currentProjectId);
+          if (!validProj) {
+            console.warn('[loadProjects] currentProjectId points to non-existent project:', currentProjectId);
+            console.warn('[loadProjects] Falling back to first project:', currentProjects[0]?.id);
+            currentProjectId = currentProjects[0]?.id || null;
+          } else {
+            console.log('[loadProjects] ✓ currentProjectId is valid, points to:', validProj.name, '(' + validProj.id + ')');
+          }
+        }
+        
+        console.log('[loadProjects] END - currentProjectId AFTER:', currentProjectId, ', projects:', currentProjects.length);
+        updateProjectTitleDisplay();
+        updateDropdownHeader();
+        renderProjectTabs();
+      } catch (err) {
+        console.error('Failed to load projects:', err);
+      }
+    }
+
+    // Render projects in sidebar (replaces the old top project-bar tabs)
+    function renderProjectTabs() { 
+      renderSidebarProjects(); 
+      renderProjectSelectorDropdown();
+    } // alias for compat
+
+    function renderSidebarProjects() {
+      const list = document.getElementById('sidebarProjectList');
+      if (!list) return;
+      // Update topbar title
+      const activeProj = currentProjects.find(p => p.id === currentProjectId);
+      const titleEl = document.getElementById('projectTitle');
+      if (titleEl && activeProj) {
+        titleEl.innerHTML = `${escapeHtml(activeProj.name)} <span class="chevron">▼</span>`;
       }
 
-      // Handle typing indicator for current user
-      const messageInput = document.getElementById('chat-message-input');
-      if (messageInput) {
-        messageInput.addEventListener('input', () => {
-          // Auto-resize textarea
-          messageInput.style.height = 'auto';
-          messageInput.style.height = Math.min(messageInput.scrollHeight, 120) + 'px';
-          
-          // Send typing indicator via WebSocket
-          if (chatWebSocket && chatWebSocket.readyState === WebSocket.OPEN) {
-            const agentSelect = document.getElementById('agent-select');
-            const agentId = agentSelect ? agentSelect.value : '';
-            if (agentId) {
-              chatWebSocket.send(JSON.stringify({ type: 'typing', toAgentId: agentId }));
+      list.innerHTML = currentProjects.map(p => `
+        <div class="sidebar-project-item${p.id === currentProjectId ? ' active' : ''}"
+             onclick="switchProject('${p.id}')">
+          <span class="proj-dot" style="background:${p.color}"></span>
+          <span class="proj-name">${escapeHtml(p.name)}</span>
+          ${currentProjects.length > 1 ? `<button class="proj-del" title="Delete project"
+                onclick="event.stopPropagation(); deleteProject('${p.id}')">✕</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    // Render the project selector dropdown in topbar
+    function renderProjectSelectorDropdown() {
+      const list = document.getElementById('projectSelectorList');
+      if (!list) return;
+      
+      console.log('[renderProjectSelectorDropdown] START - currentProjects:', currentProjects.length, 'items');
+      console.log('[renderProjectSelectorDropdown] currentProjectId:', currentProjectId);
+      
+      // Build innerHTML string directly with inline onclick handlers (most reliable for dropdowns)
+      const itemsHtml = currentProjects.map(p => {
+        const isActive = p.id === currentProjectId;
+        console.log(`[renderProjectSelectorDropdown] Rendering item: ${p.name} (id=${p.id}, active=${isActive})`);
+        
+        // CRITICAL FIX (2026-04-17): Use inline onclick with immediate function call
+        // This captures p.id at render time and directly calls switchProject()
+        return `
+          <div class="project-selector-item${isActive ? ' active' : ''}" data-id="${p.id}"
+               onclick="event.stopPropagation(); console.log('[DROPDOWN CLICK] Switching to: ${p.id} (${p.name})'); switchProject('${p.id}')">
+            <span class="proj-dot" style="background:${p.color}"></span>
+            <span class="proj-name">${escapeHtml(p.name)}</span>
+            ${isActive ? '<span class="proj-check">✓</span>' : ''}
+            ${currentProjects.length > 1 ? `
+              <button class="proj-delete" title="Delete project"
+                      onclick="event.stopPropagation(); deleteProject('${p.id}')">
+                ✕
+              </button>` : ''}
+          </div>
+        `;
+      }).join('');
+      
+      // Set the innerHTML directly
+      list.innerHTML = currentProjects.length === 0 ? '<div style="padding: 16px; text-align: center; color: #64748b; font-size: 0.85em;">No projects yet</div>' : itemsHtml;
+      
+      console.log('[renderProjectSelectorDropdown] DONE - rendered', currentProjects.length, 'items');
+    }
+
+    // Wrapper function for handling project clicks - easier to debug than inline handlers
+    function handleProjectClick(projectId) {
+      console.log('===========================================');
+      console.log('[handleProjectClick] ========== ENTERING ==========');
+      console.log('[handleProjectClick] Received projectId:', JSON.stringify(projectId), 'type:', typeof projectId);
+      console.log('[handleProjectClick] currentProjectId BEFORE call:', JSON.stringify(currentProjectId));
+      console.log('[handleProjectClick] Are they different?', projectId !== currentProjectId);
+      console.log('===========================================');
+      if (typeof switchProject === 'function') {
+        console.log('[handleProjectClick] Calling switchProject...');
+        switchProject(projectId);
+      } else {
+        console.error('[handleProjectClick] ERROR: switchProject is not a function!');
+      }
+    }
+
+    // ── Project Selector Dropdown ───────────────────────────────────────
+    let projectSelectorOpen = false;
+
+    function toggleProjectSelector(event) {
+      event.stopPropagation();
+      const dropdown = document.getElementById('projectSelectorDropdown');
+      const titleEl = document.getElementById('projectTitle');
+      
+      if (projectSelectorOpen) {
+        closeProjectSelector();
+      } else {
+        openProjectSelector();
+      }
+    }
+
+function openProjectSelector() {
+  const dropdown = document.getElementById('projectSelectorDropdown');
+  const titleEl = document.getElementById('projectTitle');
+  const headerSpan = dropdown?.querySelector('.project-selector-header span');
+
+  // CRITICAL FIX: Close chat sidebar when opening project selector to prevent click blocking
+  const chatSidebar = document.getElementById('chatSidebar');
+  if (chatSidebar && chatSidebar.classList.contains('open')) {
+    console.log('[DEBUG] Closing chat sidebar before opening project selector');
+    chatSidebar.classList.remove('open');
+  }
+
+  // Update header to show current project name
+  if (headerSpan) {
+    const activeProj = currentProjects.find(p => p.id === currentProjectId);
+    headerSpan.textContent = activeProj ? `Current: ${activeProj.name}` : 'Select Project';
+  }
+
+  // Dynamically position dropdown directly below the project title button
+  if (dropdown && titleEl) {
+    const rect = titleEl.getBoundingClientRect();
+    
+    // CRITICAL: Set position to fixed BEFORE setting coordinates!
+    dropdown.style.position = 'fixed';
+    
+    // Position dropdown directly below button
+    dropdown.style.left = `${rect.left}px`;
+    dropdown.style.top = `${rect.bottom + 8}px`; // 8px gap below button
+    
+    // Handle overflow - ensure dropdown stays within viewport
+    const dropdownWidth = dropdown.offsetWidth || 300;
+    if (rect.right + dropdownWidth > window.innerWidth) {
+      // Flip to left side if it would overflow right edge
+      dropdown.style.left = `${Math.max(12, rect.right - dropdownWidth)}px`;
+    } else if (rect.left < 12) {
+      // Shift right if it would overflow left edge
+      dropdown.style.left = `12px`;
+    }
+  }
+
+  if (dropdown) dropdown.classList.add('open');
+  if (titleEl) titleEl.classList.add('open');
+  projectSelectorOpen = true;
+}
+
+    function closeProjectSelector() {
+      const dropdown = document.getElementById('projectSelectorDropdown');
+      const titleEl = document.getElementById('projectTitle');
+      if (dropdown) {
+        dropdown.classList.remove('open');
+      }
+      if (titleEl) titleEl.classList.remove('open');
+      projectSelectorOpen = false;
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!projectSelectorOpen) return;
+      const titleEl = document.getElementById('projectTitle');
+      const dropdown = document.getElementById('projectSelectorDropdown');
+      if (!titleEl.contains(e.target) && !dropdown.contains(e.target)) {
+        closeProjectSelector();
+      }
+    });
+
+    // Reposition dropdown on window resize to maintain alignment
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+      if (projectSelectorOpen) {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(() => {
+          const dropdown = document.getElementById('projectSelectorDropdown');
+          const titleEl = document.getElementById('projectTitle');
+          if (dropdown && titleEl && dropdown.classList.contains('open')) {
+            const rect = titleEl.getBoundingClientRect();
+            
+            // Re-apply fixed positioning
+            dropdown.style.left = `${rect.left}px`;
+            dropdown.style.top = `${rect.bottom + 8}px`;
+            
+            // Handle overflow on resize
+            const dropdownWidth = dropdown.offsetWidth || 300;
+            if (rect.right + dropdownWidth > window.innerWidth) {
+              dropdown.style.left = `${Math.max(12, rect.right - dropdownWidth)}px`;
+            } else if (rect.left < 12) {
+              dropdown.style.left = `12px`;
             }
           }
+        }, 50);
+      }
+    });
+
+    // Show new project modal from the dropdown button
+    function showNewProjectModalFromSelector() {
+      closeProjectSelector();
+      showNewProjectModal();
+    }
+
+    // ── Sidebar collapse ───────────────────────────────────────────────
+    function toggleSidebar() {
+      const sidebar = document.getElementById('appSidebar');
+      if (sidebar) sidebar.classList.toggle('collapsed');
+    }
+
+    // ── Tab switching ──────────────────────────────────────────────────
+    let currentTab = 'board';
+
+    function switchTab(name) {
+      if (name === currentTab) return;
+      currentTab = name;
+
+      // Update sidebar nav buttons
+      document.getElementById('tabBtnBoard')?.classList.toggle('active', name === 'board');
+      document.getElementById('tabBtnOverview')?.classList.toggle('active', name === 'overview');
+
+      // Show/hide panels
+      const panelBoard    = document.getElementById('panelBoard');
+      const panelOverview = document.getElementById('panelOverview');
+      if (panelBoard)    panelBoard.style.display    = name === 'board'    ? '' : 'none';
+      if (panelOverview) panelOverview.style.display = name === 'overview' ? '' : 'none';
+
+      // Load overview content when switching to it
+      if (name === 'overview' && currentProjectId) {
+        loadOverview(currentProjectId);
+      }
+    }
+
+    // ── Overview editor ────────────────────────────────────────────────
+    let overviewPreviewMode = false;
+
+    async function loadOverview(projectId) {
+      try {
+;
+        if (!res.ok) return;
+        const { content } = await res.json();
+        const editor = document.getElementById('overviewEditor');
+        if (editor) {
+          editor.value = content || '';
+          updateOverviewPreview();
+        }
+        const filenameEl = document.getElementById('overviewFilename');
+        const proj = currentProjects.find(p => p.id === projectId);
+        if (filenameEl && proj) filenameEl.textContent = `📄 ${proj.name.toLowerCase().replace(/\s+/g,'-')}-overview.md`;
+      } catch (err) {
+        console.error('Failed to load overview:', err);
+      }
+    }
+
+    function updateOverviewPreview() {
+      const editor  = document.getElementById('overviewEditor');
+      const preview = document.getElementById('overviewPreview');
+      if (!editor || !preview) return;
+      if (typeof marked !== 'undefined') {
+        preview.innerHTML = marked.parse(editor.value || '');
+      }
+    }
+
+    function togglePreviewMode() {
+      overviewPreviewMode = !overviewPreviewMode;
+      const split  = document.getElementById('overviewSplit');
+      const btn    = document.getElementById('btnTogglePreview');
+      if (split) split.classList.toggle('preview-only', overviewPreviewMode);
+      if (btn)   btn.classList.toggle('active', overviewPreviewMode);
+      if (btn)   btn.textContent = overviewPreviewMode ? '✏️ Edit' : '👁 Preview';
+    }
+
+    async function saveOverview() {
+      if (!currentProjectId) return;
+      const editor  = document.getElementById('overviewEditor');
+      const saveBtn = document.getElementById('btnSaveOverview');
+      if (!editor) return;
+      try {
+        if (saveBtn) { saveBtn.textContent = 'Saving…'; saveBtn.disabled = true; }
+        const res = await fetch(`/api/projects/${currentProjectId}/overview`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content: editor.value })
+        });
+        if (res.ok) {
+          if (saveBtn) {
+            saveBtn.textContent = '✓ Saved';
+            saveBtn.classList.add('saved');
+            setTimeout(() => {
+              saveBtn.textContent = '💾 Save';
+              saveBtn.classList.remove('saved');
+              saveBtn.disabled = false;
+            }, 1800);
+          }
+        } else {
+          if (saveBtn) { saveBtn.textContent = '💾 Save'; saveBtn.disabled = false; }
+          alert('Failed to save overview');
+        }
+      } catch (err) {
+        console.error('Save overview failed:', err);
+        if (saveBtn) { saveBtn.textContent = '💾 Save'; saveBtn.disabled = false; }
+      }
+    }
+
+    async function switchProject(projectId) {
+      // CRITICAL DEBUG - ENTRY POINT
+      console.log('\n===========================================');
+      console.log('[switchProject] ========== ENTERING FUNCTION ==========');
+      console.log('[switchProject] ARGUMENT: projectId =', JSON.stringify(projectId));
+      console.log('[switchProject] ARGUMENT TYPE:', typeof projectId);
+      console.log('[switchProject] BEFORE ANYTHING - currentProjectId =', JSON.stringify(currentProjectId));
+      console.log('===========================================');
+      
+      // Always refresh when switching, even if same project (user may want to reload)
+      const wasSameProject = projectId === currentProjectId;
+      
+      console.log(`[switchProject] ==================== CALLED ====================`);
+      console.log(`[switchProject] Called with projectId: ${projectId}, current: ${currentProjectId}`);
+      console.log(`[switchProject] Type of projectId: ${typeof projectId}, value: ${JSON.stringify(projectId)}`);
+      
+      if (!wasSameProject) {
+        console.log(`[switchProject] Switching from ${currentProjectId} to ${projectId}`);
+        currentProjectId = projectId;
+        console.log(`[switchProject] AFTER ASSIGNMENT - currentProjectId is now: ${currentProjectId}`);
+        // Save selected project to localStorage for persistence across page reloads
+        try {
+          localStorage.setItem('selectedProjectId', projectId);
+          console.log(`[switchProject] Saved projectId to localStorage: ${projectId}`);
+        } catch (err) {
+          console.error('[switchProject] Failed to save to localStorage:', err);
+        }
+        // DEBUG: Verify the value immediately after assignment
+        if (!currentProjectId) {
+          console.error('[switchProject] ERROR: currentProjectId became null/empty after setting to:', projectId);
+        }
+      } else {
+        console.log(`[switchProject] Refreshing same project: ${projectId}`);
+      }
+      
+      // Close dropdown after selection
+      closeProjectSelector();
+      
+      // Update UI to reflect new selection (fix for undefined function bug)
+      renderSidebarProjects();
+      
+      // Save scroll position before re-rendering
+      const sp = saveScrollPositions();
+      
+      try {
+        // DEBUG: Log currentProjectId right before renderBoard call
+        console.log(`[switchProject] BEFORE renderBoard() - currentProjectId = ${currentProjectId} (type: ${typeof currentProjectId})`);
+        // Wait for fresh data from server with correct columns
+        await renderBoard();
+        // DEBUG: Log currentProjectId right after renderBoard completes
+        console.log(`[switchProject] AFTER renderBoard() - currentProjectId = ${currentProjectId} (type: ${typeof currentProjectId})`);
+        console.log(`[switchProject] Board rendered successfully, columns: ${JSON.stringify(currentColumns)}`);
+        // Reload chat for the newly selected project
+        loadChatHistory(currentProjectId);
+        const chatProjEl = document.getElementById('chatPanelProject');
+        if (chatProjEl) {
+          const p = currentProjects.find(pr => pr.id === currentProjectId);
+          if (p) chatProjEl.textContent = p.name;
+        }
+      } catch (err) {
+        console.error('[switchProject] Failed to load project board:', err);
+        alert('Failed to load project. Please refresh the page.');
+      }
+      
+      restoreScrollPositions(sp);
+      updateProjectTitleDisplay();
+      updateDropdownHeader();
+      
+      // Update polling status for new project
+      const sr = await fetch(`/api/status?projectId=${currentProjectId}`);
+      if (sr.ok) lastStatus = await sr.json();
+    }
+
+    function updateProjectTitleDisplay() {
+      const titleEl = document.getElementById('projectTitle');
+      if (!titleEl) return;
+      const activeProj = currentProjects.find(p => p.id === currentProjectId);
+      const chevron = titleEl.querySelector('.chevron');
+      if (activeProj) {
+        titleEl.innerHTML = `${escapeHtml(activeProj.name)}${chevron ? '<span class="chevron">▼</span>' : ''}`;
+      } else {
+        titleEl.innerHTML = `Board${chevron ? '<span class="chevron">▼</span>' : ''}`;
+      }
+    }
+
+    function updateDropdownHeader() {
+      const dropdown = document.getElementById('projectSelectorDropdown');
+      if (!dropdown) return;
+      const headerSpan = dropdown.querySelector('.project-selector-header span');
+      if (headerSpan) {
+        const activeProj = currentProjects.find(p => p.id === currentProjectId);
+        headerSpan.textContent = activeProj ? `Current: ${activeProj.name}` : 'Select Project';
+      }
+    }
+
+    function showNewProjectModal() {
+      // Build color swatches
+      const row = document.getElementById('projColorRow');
+      selectedProjColor = PROJECT_COLORS[0];
+      row.innerHTML = PROJECT_COLORS.map((c, i) => `
+        <span class="color-swatch${i === 0 ? ' selected' : ''}"
+              style="background:${c}" data-color="${c}"
+              onclick="selectProjColor(this, '${c}')"></span>
+      `).join('');
+      document.getElementById('projNameInput').value = '';
+      document.getElementById('projModalOverlay').classList.add('open');
+      setTimeout(() => document.getElementById('projNameInput')?.focus(), 80);
+    }
+
+    function closeProjModal() {
+      document.getElementById('projModalOverlay').classList.remove('open');
+    }
+
+    function handleProjOverlayClick(e) {
+      if (e.target === document.getElementById('projModalOverlay')) closeProjModal();
+    }
+
+    function selectProjColor(el, color) {
+      selectedProjColor = color;
+      document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    async function createProject() {
+      const name = document.getElementById('projNameInput').value.trim();
+      if (!name) { document.getElementById('projNameInput').focus(); return; }
+      try {
+        const res = await fetch('/api/projects', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, color: selectedProjColor })
+        });
+        const data = await res.json();
+        if (!res.ok) { alert(data.error || 'Failed to create project'); return; }
+        currentProjects.push(data.project);
+        closeProjModal();
+        await switchProject(data.project.id);
+      } catch (err) { console.error('Create project failed:', err); }
+    }
+
+    async function deleteProject(projectId) {
+      const proj = currentProjects.find(p => p.id === projectId);
+      if (!proj) return;
+      if (!confirm(`Delete project "${proj.name}" and ALL its tasks? This cannot be undone.`)) return;
+      try {
+        const res = await fetch(`/api/projects/${projectId}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!res.ok) { alert(data.error || 'Failed to delete project'); return; }
+        currentProjects = data.remaining || currentProjects.filter(p => p.id !== projectId);
+        // Switch to first remaining project
+        if (currentProjectId === projectId) {
+          currentProjectId = currentProjects[0]?.id ?? null;
+        }
+        renderProjectTabs();
+        const sp = saveScrollPositions();
+        await renderBoard();
+        restoreScrollPositions(sp);
+      } catch (err) { console.error('Delete project failed:', err); }
+    }
+
+    // ─── Chat Panel ────────────────────────────────────────────────────
+    let chatWs = null;
+    let chatPanelCollapsed = false;
+    let mentionSelectIndex = -1;
+
+    const CHAT_AGENT_EMOJIS = { PMBot: '📋', DevBot: '🤖', QABot: '🧪' };
+    function getChatAgentEmoji(name) { return CHAT_AGENT_EMOJIS[name] || '🤖'; }
+    function getChatAgentColor(name) {
+      const c = ['#63b3ed','#4fd1c5','#f6ad55','#a78bfa','#f87171','#68d391','#f9a8d4','#fbbf24'];
+      let h = 0;
+      for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+      return c[h % c.length];
+    }
+
+    function toggleChatPanel() {
+      chatPanelCollapsed = !chatPanelCollapsed;
+      const panel = document.getElementById('chatPanel');
+      if (panel) panel.classList.toggle('collapsed', chatPanelCollapsed);
+    }
+
+    function highlightMentions(text) {
+      return escapeHtml(text)
+        .replace(/\n/g, '<br>')
+        .replace(/@([A-Za-z][A-Za-z0-9_]*)/g, '<span class="chat-mention">@$1</span>');
+    }
+
+    function buildChatMsgEl(msg) {
+      const isUser   = msg.agent === 'You';
+      const isSystem = msg.agent === 'system' || msg.agent === 'System';
+      const div = document.createElement('div');
+      if (isSystem) {
+        div.className = 'chat-msg chat-msg--system';
+        div.innerHTML = `<div class="chat-msg-bubble">${escapeHtml(msg.message)}</div>`;
+        return div;
+      }
+      const time  = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const color = isUser ? '#a5b4fc' : getChatAgentColor(msg.agent);
+      const emoji = isUser ? '👤' : (msg.emoji || getChatAgentEmoji(msg.agent));
+      div.className = `chat-msg ${isUser ? 'chat-msg--user' : 'chat-msg--agent'}`;
+      div.innerHTML = `
+        <div class="chat-msg-meta">
+          <span>${emoji}</span>
+          <span class="chat-msg-name" style="color:${color}">${escapeHtml(msg.agent)}</span>
+          <span class="chat-msg-time">${time}</span>
+        </div>
+        <div class="chat-msg-bubble">${highlightMentions(msg.message)}</div>`;
+      return div;
+    }
+
+    async function loadChatHistory(projectId) {
+      const container = document.getElementById('chatMsgs');
+      if (!container) return;
+      try {
+        const url = projectId
+          ? `/api/chat?projectId=${encodeURIComponent(projectId)}&limit=150`
+          : '/api/chat?limit=150';
+        const res = await fetch(url);
+        if (!res.ok) return;
+        const { messages } = await res.json();
+        container.innerHTML = '';
+        if (!messages || messages.length === 0) {
+          container.innerHTML = `<div style="text-align:center;padding:36px 12px;color:#334155;">
+            <div style="font-size:2em;margin-bottom:8px;">💬</div>
+            <div style="font-size:0.8em;line-height:1.6;">No messages yet.<br>Agents will chat here as they work.<br>Use <strong>@name</strong> to mention an agent.</div>
+          </div>`;
+          return;
+        }
+        // API returns newest-first; reverse to show oldest at top
+        const ordered = [...messages].reverse();
+        let lastDay = null;
+        for (const msg of ordered) {
+          const msgDay = new Date(msg.timestamp).toLocaleDateString([],
+            { weekday: 'short', month: 'short', day: 'numeric' });
+          if (msgDay !== lastDay) {
+            const sep = document.createElement('div');
+            sep.className = 'chat-day-divider';
+            sep.textContent = msgDay;
+            container.appendChild(sep);
+            lastDay = msgDay;
+          }
+          container.appendChild(buildChatMsgEl(msg));
+        }
+        container.scrollTop = container.scrollHeight;
+      } catch (err) { console.error('[Chat] loadChatHistory error:', err); }
+    }
+
+    async function submitChatMessage() {
+      const input = document.getElementById('chatInput');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      const mentionedAgents = (text.match(/@([A-Za-z][A-Za-z0-9_]*)/g) || []).map(m => m.slice(1));
+      // Optimistic UI — show message immediately
+      const container = document.getElementById('chatMsgs');
+      if (container) {
+        const empty = container.querySelector('[style*="text-align:center"]');
+        if (empty) empty.remove();
+        container.appendChild(buildChatMsgEl({
+          agent: 'You', emoji: '👤', message: text, timestamp: new Date().toISOString()
+        }));
+        container.scrollTop = container.scrollHeight;
+      }
+      input.value = '';
+      input.style.height = 'auto';
+      hideMentionSuggestions();
+      try {
+        await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ agent: 'You', message: text, projectId: currentProjectId, mentionedAgents })
+        });
+      } catch (err) { console.error('[Chat] send error:', err); }
+    }
+
+    // ── @mention autocomplete ─────────────────────────────────────────
+    function detectMentionAtCursor(textarea) {
+      const val = textarea.value;
+      const pos = textarea.selectionStart;
+      let i = pos - 1;
+      while (i >= 0 && val[i] !== ' ' && val[i] !== '\n' && val[i] !== '@') i--;
+      if (i >= 0 && val[i] === '@') {
+        return { start: i, end: pos, query: val.slice(i + 1, pos) };
+      }
+      return null;
+    }
+
+    function showMentionSuggestions(query) {
+      const box = document.getElementById('mentionSuggestions');
+      if (!box) return;
+      const agents = (currentAgents || []).filter(a =>
+        a.toLowerCase().startsWith(query.toLowerCase())
+      );
+      if (agents.length === 0) { hideMentionSuggestions(); return; }
+      mentionSelectIndex = -1;
+      box.innerHTML = agents.map(a =>
+        `<div class="mention-item" data-name="${escapeHtml(a)}" onclick="selectMention('${escapeHtml(a)}')">
+          <span>${getChatAgentEmoji(a)}</span>
+          <span class="mention-item-name">@${escapeHtml(a)}</span>
+        </div>`
+      ).join('');
+      box.style.display = 'block';
+    }
+
+    function hideMentionSuggestions() {
+      const box = document.getElementById('mentionSuggestions');
+      if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+      mentionSelectIndex = -1;
+    }
+
+    function selectMention(name) {
+      const input = document.getElementById('chatInput');
+      if (!input) return;
+      const m = detectMentionAtCursor(input);
+      if (!m) return;
+      const before = input.value.slice(0, m.start);
+      const after  = input.value.slice(m.end);
+      input.value  = before + '@' + name + ' ' + after;
+      const cur = m.start + name.length + 2;
+      input.setSelectionRange(cur, cur);
+      hideMentionSuggestions();
+      input.focus();
+    }
+
+    // ── Chat WebSocket ────────────────────────────────────────────────
+    function initChatWs() {
+      const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      try {
+        chatWs = new WebSocket(`${proto}//${window.location.host}/ws/chat`);
+        chatWs.onopen    = () => {};
+        chatWs.onerror   = () => {};
+        chatWs.onclose   = () => setTimeout(initChatWs, 4000);
+        chatWs.onmessage = (e) => {
+          try {
+            const data = JSON.parse(e.data);
+            if (data.type === 'chat' && data.message) {
+              const msg = data.message;
+              if (msg.agent === 'You') return; // shown optimistically
+              if (msg.projectId && msg.projectId !== currentProjectId) return;
+              const c = document.getElementById('chatMsgs');
+              if (c) {
+                const empty = c.querySelector('[style*="text-align:center"]');
+                if (empty) empty.remove();
+                c.appendChild(buildChatMsgEl(msg));
+                c.scrollTop = c.scrollHeight;
+              }
+            }
+          } catch (_) {}
+        };
+      } catch (_) { setTimeout(initChatWs, 4000); }
+    }
+
+    // ── Chat resize handles state ───────────────────────────────────────
+    let isResizingChat = false;
+    let isResizingChatPanel = false;
+
+    // ── Chat init ─────────────────────────────────────────────────────
+    function initChat() {
+      const input = document.getElementById('chatInput');
+      if (!input) return;
+
+      // Set up resize handle
+      const resizeHandle = document.getElementById('chatResizeHandle');
+      const wrapper = document.getElementById('chatTextareaWrapper');
+      
+      if (resizeHandle && wrapper) {
+        let startY, startHeight;
+        
+        resizeHandle.addEventListener('mousedown', (e) => {
+          isResizingChat = true;
+          startY = e.clientY;
+          startHeight = input.getBoundingClientRect().height;
+          document.body.style.cursor = 'ns-resize';
+          e.preventDefault();
+        });
+        
+        document.addEventListener('mousemove', (e) => {
+          if (!isResizingChat) return;
+          const delta = startY - e.clientY; // positive when dragging up
+          let newHeight = Math.max(34, startHeight + delta);
+          input.style.height = newHeight + 'px';
+        });
+        
+        document.addEventListener('mouseup', () => {
+          if (isResizingChat) {
+            isResizingChat = false;
+            document.body.style.cursor = '';
+          }
         });
       }
 
-      // Connect to WebSocket for real-time updates
-      connectWebSocket();
+      // Set up chat panel width resize handle
+      const panelResizeHandle = document.getElementById('chatPanelResizeHandle');
+      const chatPanelWrapper = document.getElementById('chatPanelWrapper');
+      const chatPanel = document.getElementById('chatPanel');
+      
+      if (panelResizeHandle && chatPanelWrapper && chatPanel) {
+        let startX, startWidth;
+        
+        panelResizeHandle.addEventListener('mousedown', (e) => {
+          isResizingChatPanel = true;
+          startX = e.clientX;
+          startWidth = chatPanel.getBoundingClientRect().width;
+          panelResizeHandle.classList.add('resizing');
+          document.body.style.cursor = 'ew-resize';
+          e.preventDefault();
+        });
+        
+        document.addEventListener('mousemove', (e) => {
+          if (!isResizingChatPanel) return;
+          const delta = startX - e.clientX; // positive when dragging left
+          let newWidth = Math.max(180, Math.min(600, startWidth + delta));
+          chatPanel.style.width = newWidth + 'px';
+        });
+        
+        document.addEventListener('mouseup', () => {
+          if (isResizingChatPanel) {
+            isResizingChatPanel = false;
+            panelResizeHandle.classList.remove('resizing');
+            document.body.style.cursor = '';
+          }
+        });
+      }
+
+      input.addEventListener('input', () => {
+        // Auto-expand for content but don't exceed current manual size
+        const currentHeight = parseFloat(input.style.height) || 34;
+        input.style.height = 'auto';
+        const neededHeight = Math.min(Math.max(34, input.scrollHeight), currentHeight + 20);
+        input.style.height = neededHeight + 'px';
+        const m = detectMentionAtCursor(input);
+        if (m) showMentionSuggestions(m.query);
+        else hideMentionSuggestions();
+      });
+
+      input.addEventListener('keydown', (e) => {
+        const box    = document.getElementById('mentionSuggestions');
+        const isOpen = box && box.style.display !== 'none' && box.children.length > 0;
+        if (isOpen) {
+          const items = Array.from(box.querySelectorAll('.mention-item'));
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            mentionSelectIndex = Math.min(mentionSelectIndex + 1, items.length - 1);
+            items.forEach((el, i) => el.classList.toggle('active', i === mentionSelectIndex));
+            return;
+          }
+          if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            mentionSelectIndex = Math.max(mentionSelectIndex - 1, 0);
+            items.forEach((el, i) => el.classList.toggle('active', i === mentionSelectIndex));
+            return;
+          }
+          if (e.key === 'Tab' || e.key === 'Enter') {
+            e.preventDefault();
+            const idx  = Math.max(mentionSelectIndex, 0);
+            const name = items[idx]?.dataset?.name;
+            if (name) selectMention(name);
+            return;
+          }
+          if (e.key === 'Escape') { hideMentionSuggestions(); return; }
+        }
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          submitChatMessage();
+        }
+      });
+
+      // Sync project label in header
+      function updateChatLabel() {
+        const el   = document.getElementById('chatPanelProject');
+        if (!el) return;
+        const proj = currentProjects.find(p => p.id === currentProjectId);
+        if (proj) el.textContent = proj.name;
+      }
+
+      loadChatHistory(currentProjectId);
+      updateChatLabel();
+      initChatWs();
+      setInterval(updateChatLabel, 3000);
     }
 
-    // ─── Kanban Board Functions ─────────────────────────────
+    // ─── Boardiboard Functions ─────────────────────────────
 
     // Derive a human label from a column ID: "in_progress" → "In Progress"
     function colLabel(id) {
@@ -1522,7 +3118,14 @@
     let currentAgents  = [];
 
     async function fetchKanban() {
-      const res = await fetch('/api/kanban');
+      // Add cache-busting timestamp to ensure fresh data on project switch
+      const ts = Date.now();
+      console.log(`[fetchKanban] currentProjectId: ${currentProjectId} (type: ${typeof currentProjectId})`);
+      const url = currentProjectId 
+        ? `/api/kanban?projectId=${currentProjectId}&t=${ts}` 
+        : `/api/kanban?t=${ts}`;
+      console.log(`[fetchKanban] Fetching URL: ${url}`);
+      const res = await fetch(url, { cache: 'no-cache' });
       return res.json();
     }
 
@@ -1563,12 +3166,18 @@
       }
 
       let artifactsHtml = '';
-      // Handle array format from kanban.json
+      // Handle array format from kanban.json (items may be strings or structured objects)
       if (task.artifacts && Array.isArray(task.artifacts)) {
-        const fileNames = task.artifacts.slice(0, 3).map(f => f.split('/').pop());
+        const labels = task.artifacts.slice(0, 3).map(a => {
+          if (typeof a === 'string') return a.split('/').pop();
+          if (a.type === 'api_endpoint') return `${a.method || ''} ${a.path || ''}`.trim();
+          if (a.filePath) return a.filePath.split('/').pop();
+          if (a.type === 'database_schema') return a.tableName || a.type;
+          return a.type || 'artifact';
+        });
         artifactsHtml = `
           <div class="artifacts">
-            ${fileNames.map(f => `<span class="artifact-badge">📄 ${f}</span>`).join('')}
+            ${labels.map(f => `<span class="artifact-badge">📄 ${escapeHtml(f)}</span>`).join('')}
             ${task.artifacts.length > 3 ? '<span class="artifact-badge">+ ' + (task.artifacts.length - 3) + '</span>' : ''}
           </div>
         `;
@@ -1596,15 +3205,47 @@
     }
 
     async function renderBoard() {
-      const data = await fetchKanban();
-      const board = document.getElementById('board');
+      // Snapshot current project before async fetch — used to detect stale responses
+      const expectedProjectId = currentProjectId;
+      console.log(`[renderBoard] ENTERING - expectedProjectId snapshot: ${expectedProjectId}`);
+      try {
+        const data = await fetchKanban();
+        console.log(`[renderBoard] AFTER FETCH - data.projects length: ${data.projects?.length || 0}, data.currentProjectId: ${data.currentProjectId}`);
 
-      // Sync agents from server
-      if (data.agents && data.agents.length) currentAgents = data.agents;
+        // If the user switched projects while the fetch was in-flight, discard this stale response
+        if (expectedProjectId !== currentProjectId) {
+          console.log(`[renderBoard] STALE RESPONSE DETECTED - expected ${expectedProjectId}, got ${currentProjectId}. Returning early.`);
+          return;
+        }
 
-      // Use server-provided column order
-      currentColumns = data.columns && data.columns.length ? data.columns : currentColumns;
-      const orderedStates = currentColumns;
+        const board = document.getElementById('board');
+
+        // Sync agents from server
+        if (data.agents && data.agents.length) currentAgents = [...data.agents];
+
+        // Sync projects
+        if (data.projects?.length) {
+          console.log(`[renderBoard] SYNC PROJECTS - before: currentProjects=${currentProjects.length}, currentProjectId=${currentProjectId}`);
+          currentProjects = data.projects;
+          // Only set project ID on initial load (when nothing is selected yet)
+          if (!currentProjectId) {
+            console.log(`[renderBoard] WARNING - Setting currentProjectId from server response! Was: null/empty, setting to: ${data.currentProjectId ?? data.projects[0]?.id}`);
+            currentProjectId = data.currentProjectId ?? data.projects[0]?.id;
+          } else {
+            console.log(`[renderBoard] Keeping existing currentProjectId: ${currentProjectId} (not null)`);
+          }
+          console.log(`[renderBoard] SYNC PROJECTS - after: currentProjects=${currentProjects.length}, currentProjectId=${currentProjectId}`);
+          renderProjectTabs();
+        }
+
+        // CRITICAL: Always use fresh columns from server - never trust cached state
+        if (Array.isArray(data.columns)) {
+          currentColumns = [...data.columns];
+        } else if (data.columns) {
+          currentColumns = data.columns;
+        }
+        
+        const orderedStates = currentColumns;
 
       board.innerHTML = orderedStates.map(state => {
         const tasks = data[state] || [];
@@ -1675,7 +3316,11 @@
       }
 
       document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    } catch (err) {
+      console.error('[renderBoard] Error:', err);
+      throw err;
     }
+  }
 
     // ─── Drag & Drop ──────────────────────────────────────────────────────────
     // Single source of truth for what's being dragged
@@ -1744,7 +3389,7 @@
             const sp = saveScrollPositions();
             await renderBoard();
             restoreScrollPositions(sp);
-            const sr = await fetch('/api/status');
+            const sr = await fetch(`/api/status?projectId=${currentProjectId}`);
             if (sr.ok) lastStatus = await sr.json();
           }
         } catch (err) { console.error('Card move failed:', err); }
@@ -1763,13 +3408,13 @@
             cols.splice(cols.indexOf(toId), 0, fromId);
             const res = await fetch('/api/columns/order', {
               method: 'PUT', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ columns: cols })
+              body: JSON.stringify({ columns: cols, projectId: currentProjectId })
             });
             if (res.ok) {
               const sp = saveScrollPositions();
               await renderBoard();
               restoreScrollPositions(sp);
-              const sr = await fetch('/api/status');
+              const sr = await fetch(`/api/status?projectId=${currentProjectId}`);
               if (sr.ok) lastStatus = await sr.json();
             }
           }
@@ -1815,14 +3460,14 @@
       try {
         const res = await fetch('/api/columns', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ label })
+          body: JSON.stringify({ label, projectId: currentProjectId })
         });
         const data = await res.json();
         if (!res.ok) { alert(data.error || 'Failed to add column'); return; }
         const sp = saveScrollPositions();
         await renderBoard();
         restoreScrollPositions(sp);
-        const sr = await fetch('/api/status');
+        const sr = await fetch(`/api/status?projectId=${currentProjectId}`);
         if (sr.ok) lastStatus = await sr.json();
       } catch (err) { console.error('Add column failed:', err); }
     }
@@ -1836,13 +3481,13 @@
         : `Delete column "${colLabel(colId)}"?`;
       if (!confirm(msg)) return;
       try {
-        const res = await fetch(`/api/columns/${colId}`, { method: 'DELETE' });
+        const res = await fetch(`/api/columns/${colId}?projectId=${currentProjectId}`, { method: 'DELETE' });
         const data = await res.json();
         if (!res.ok) { alert(data.error || 'Failed to delete column'); return; }
         const sp = saveScrollPositions();
         await renderBoard();
         restoreScrollPositions(sp);
-        const sr = await fetch('/api/status');
+        const sr = await fetch(`/api/status?projectId=${currentProjectId}`);
         if (sr.ok) lastStatus = await sr.json();
       } catch (err) { console.error('Delete column failed:', err); }
     }
@@ -1941,7 +3586,7 @@
         if (modalMode === 'create') {
           res = await fetch('/api/tasks', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body)
+            body: JSON.stringify({ ...body, projectId: currentProjectId })
           });
         } else {
           res = await fetch(`/api/task/${currentTaskId}`, {
@@ -1955,7 +3600,7 @@
         const sp = saveScrollPositions();
         await renderBoard();
         restoreScrollPositions(sp);
-        const sr = await fetch('/api/status');
+        const sr = await fetch(`/api/status?projectId=${currentProjectId}`);
         if (sr.ok) lastStatus = await sr.json();
 
         if (modalMode === 'create') {
@@ -1981,7 +3626,7 @@
         const sp = saveScrollPositions();
         await renderBoard();
         restoreScrollPositions(sp);
-        const sr = await fetch('/api/status');
+        const sr = await fetch(`/api/status?projectId=${currentProjectId}`);
         if (sr.ok) lastStatus = await sr.json();
       } catch (err) { console.error('Delete task failed:', err); }
     }
@@ -2086,7 +3731,8 @@
 
     async function checkAndRefresh() {
       try {
-        const res = await fetch('/api/status');
+        const statusUrl = currentProjectId ? `/api/status?projectId=${currentProjectId}` : '/api/status';
+        const res = await fetch(statusUrl);
         if (!res.ok) return;
         const status = await res.json();
 
@@ -2104,8 +3750,8 @@
       }
     }
 
-    // Initial render, then poll for changes
-    renderBoard();
+    // Load projects then do initial board render, then poll for changes
+    loadProjects().then(() => { renderBoard(); initChat(); });
     setInterval(checkAndRefresh, 2000);
 
     // ─── Settings Modal ────────────────────────────────────────────────────────
@@ -2133,8 +3779,52 @@
       `).join('');
     }
 
+    /* ── Theme Toggle Functionality ─────────────────────────────────────── */
+    
+    // Initialize theme on page load
+    initTheme();
+    
+    function initTheme() {
+      const savedTheme = localStorage.getItem('theme') || 'dark';
+      if (savedTheme === 'light') {
+        document.body.classList.add('light-theme');
+        updateThemeButton(true);
+      }
+    }
+
+    function toggleTheme() {
+      const isLight = document.body.classList.toggle('light-theme');
+      localStorage.setItem('theme', isLight ? 'light' : 'dark');
+      updateThemeButton(isLight);
+      animateThemeToggle();
+    }
+
+    function updateThemeButton(isLight) {
+      const btn = document.getElementById('themeToggleBtn');
+      const moonIcon = btn.querySelector('.moon-icon');
+      const sunIcon = btn.querySelector('.sun-icon');
+      
+      if (isLight) {
+        btn.classList.add('active');
+        moonIcon.style.display = 'none';
+        sunIcon.style.display = 'inline-block';
+      } else {
+        btn.classList.remove('active');
+        moonIcon.style.display = 'inline-block';
+        sunIcon.style.display = 'none';
+      }
+    }
+
+    function animateThemeToggle() {
+      const btn = document.getElementById('themeToggleBtn');
+      btn.style.transform = 'scale(0.9)';
+      setTimeout(() => {
+        btn.style.transform = '';
+      }, 150);
+    }
+
     async function openSettings() {
-      const res = await fetch('/api/agents');
+      const res = await fetch(`/api/agents?projectId=${currentProjectId}`);
       if (!res.ok) return;
       const { agents } = await res.json();
       currentAgents = agents;
@@ -2165,7 +3855,7 @@
       try {
         const res = await fetch('/api/agents', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name })
+          body: JSON.stringify({ name, projectId: currentProjectId })
         });
         const data = await res.json();
         if (!res.ok) { alert(data.error || 'Failed to add agent'); return; }
@@ -2179,7 +3869,7 @@
     async function deleteAgent(name) {
       if (!confirm(`Remove agent "${name}"?`)) return;
       try {
-        const res = await fetch(`/api/agents/${encodeURIComponent(name)}`, { method: 'DELETE' });
+        const res = await fetch(`/api/agents/${encodeURIComponent(name)}?projectId=${currentProjectId}`, { method: 'DELETE' });
         const data = await res.json();
         if (!res.ok) { alert(data.error || 'Failed to remove agent'); return; }
         currentAgents = data.agents;
