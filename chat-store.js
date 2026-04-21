@@ -60,6 +60,7 @@ export function appendMessage(msg) {
     agent: msg.agent,
     emoji: AGENT_EMOJIS[msg.agent] || '🤖',
     message: msg.message,
+    projectId: msg.projectId || null,
     timestamp: msg.timestamp || new Date().toISOString()
   };
 
@@ -79,9 +80,11 @@ export function appendMessage(msg) {
  * @param {number} limit - Number of messages to return (default: 100)
  * @returns {Array} Array of messages, newest first
  */
-export function getMessages(limit = 100) {
-  const slice = messages.slice(-Math.min(limit, messages.length));
-  // Return newest first for display
+export function getMessages(limit = 100, projectId = null) {
+  const src = projectId
+    ? messages.filter(m => !m.projectId || m.projectId === projectId)
+    : messages;
+  const slice = src.slice(-Math.min(limit, src.length));
   return slice.reverse();
 }
 

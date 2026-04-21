@@ -94,41 +94,105 @@ app.get('/chat', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'chat', 'index.html'));
 });
 
+// ── Project helpers ─────────────────────────────────────────────────────────
+
+function ensureProjects(kanban) {
+  if (!kanban.projects || kanban.projects.length === 0) {
+    kanban.projects = [{
+      id: 'default',
+      name: 'My Board',
+      color: '#667eea',
+      columns: kanban.columns || ['backlog', 'in_progress', 'review', 'done']
+    }];
+  }
+  // Migrate any tasks that don't have a projectId
+  if (kanban.tasks) {
+    kanban.tasks.forEach(t => { if (!t.projectId) t.projectId = 'default'; });
+  }
+  return kanban;
+}
+
+function getProjectColumns(kanban, projectId) {
+  const proj = (kanban.projects || []).find(p => p.id === projectId);
+  return proj ? proj.columns : (kanban.columns || ['backlog', 'in_progress', 'review', 'done']);
+}
+
+// ── Project CRUD ─────────────────────────────────────────────────────────────
+
+app.get('/api/projects', (req, res) => {
+  try {
+    const kanban = ensureProjects(readKanban());
+    res.json({ projects: kanban.projects });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/projects', async (req, res) => {
+  try {
+    const { name, color } = req.body;
+    if (!name || !name.trim()) return res.status(400).json({ error: 'Project name is required' });
+    const kanban = ensureProjects(readKanban());
+    const project = {
+      id: uuidv4(),
+      name: name.trim(),
+      color: color || '#667eea',
+      columns: ['backlog', 'in_progress', 'review', 'done']
+    };
+    kanban.projects.push(project);
+    await writeKanban(kanban);
+    res.json({ project });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/projects/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const kanban = ensureProjects(readKanban());
+    const idx = kanban.projects.findIndex(p => p.id === id);
+    if (idx === -1) return res.status(404).json({ error: 'Project not found' });
+    if (kanban.projects.length === 1) return res.status(400).json({ error: 'Cannot delete the last project' });
+    kanban.projects.splice(idx, 1);
+    kanban.tasks = (kanban.tasks || []).filter(t => t.projectId !== id);
+    await writeKanban(kanban);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // API: Get current kanban state
 app.get('/api/kanban', async (req, res) => {
   try {
-    const data = readKanban();
-    if (!data) {
-      return res.status(500).json({ error: 'Failed to read kanban data' });
-    }
+    const data = ensureProjects(readKanban());
+    if (!data) return res.status(500).json({ error: 'Failed to read kanban data' });
+
+    const projectId = req.query.projectId || data.projects[0]?.id || 'default';
+    const columns = getProjectColumns(data, projectId);
 
     // Transform flat task list into state-keyed structure for web UI
     const transformed = {};
-    
-    // Initialize all states as empty arrays
-    if (data.columns && Array.isArray(data.columns)) {
-      data.columns.forEach(state => { transformed[state] = []; });
-    }
-    
-    // Distribute tasks into their respective states
-    if (data.tasks && Array.isArray(data.tasks)) {
-      data.tasks.forEach(task => {
-        const state = task.column || 'backlog';
-        if (!transformed[state]) transformed[state] = [];
-        transformed[state].push(task);
-      });
-    }
-    
-    // Include ordered columns array so the UI knows the display order
-    transformed.columns = data.columns || [];
+    columns.forEach(state => { transformed[state] = []; });
 
-    // Include agents list
+    // Distribute tasks for this project into their respective columns
+    (data.tasks || []).forEach(task => {
+      if (task.projectId && task.projectId !== projectId) return;
+      const state = task.column || columns[0] || 'backlog';
+      if (!transformed[state]) transformed[state] = [];
+      transformed[state].push(task);
+    });
+
+    transformed.columns = columns;
+    transformed.projects = data.projects;
+    transformed.currentProjectId = projectId;
     transformed.agents = data.agents || ['Backend', 'Frontend', 'QA', 'DevOps'];
 
-    // Copy over event log (use both names for compatibility)
     if (data.eventLog) {
-      transformed.events = { recent: data.eventLog };
-      transformed.eventLog = data.eventLog;
+      const projectEvents = data.eventLog.filter(e => !e.projectId || e.projectId === projectId);
+      transformed.events = { recent: projectEvents };
+      transformed.eventLog = projectEvents;
     }
 
     res.json(transformed);
@@ -146,8 +210,10 @@ app.post('/api/move', async (req, res) => {
       return res.status(400).json({ error: 'Missing taskId or state' });
     }
 
-    const kanban = readKanban();
-    const validStates = kanban.columns || [];
+    const kanban = ensureProjects(readKanban());
+    const taskForProject = kanban.tasks.find(t => t.id === taskId);
+    const projectId = taskForProject?.projectId || 'default';
+    const validStates = getProjectColumns(kanban, projectId);
     if (!validStates.includes(state)) {
       return res.status(400).json({ error: 'Invalid state. Must be one of: ' + validStates.join(', ') });
     }
@@ -176,6 +242,7 @@ app.post('/api/move', async (req, res) => {
     kanban.eventLog.push({
       type: 'MOVE_CARD',
       taskId,
+      projectId,
       agentName: 'User',
       from: sourceState,
       to: state,
@@ -344,44 +411,54 @@ app.delete('/api/agents/:name', async (req, res) => {
 // API: Add a new column
 app.post('/api/columns', async (req, res) => {
   try {
-    const { label } = req.body;
+    const { label, projectId } = req.body;
     if (!label || !label.trim()) return res.status(400).json({ error: 'Missing label' });
     const id = label.trim().toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
-    if (!id) return res.status(400).json({ error: 'Invalid label â€” use letters, numbers, or spaces' });
+    if (!id) return res.status(400).json({ error: 'Invalid label — use letters, numbers, or spaces' });
 
-    const kanban = readKanban();
-    if (kanban.columns.includes(id)) return res.status(409).json({ error: `Column "${id}" already exists` });
+    const kanban = ensureProjects(readKanban());
+    const projId = projectId || kanban.projects[0]?.id || 'default';
+    const proj = kanban.projects.find(p => p.id === projId);
+    if (!proj) return res.status(404).json({ error: 'Project not found' });
 
-    // Insert before "done" if it exists, otherwise append
-    const doneIdx = kanban.columns.indexOf('done');
-    if (doneIdx !== -1) kanban.columns.splice(doneIdx, 0, id);
-    else kanban.columns.push(id);
+    if (proj.columns.includes(id)) return res.status(409).json({ error: `Column “${id}” already exists` });
+
+    // Insert before “done” if it exists, otherwise append
+    const doneIdx = proj.columns.indexOf('done');
+    if (doneIdx !== -1) proj.columns.splice(doneIdx, 0, id);
+    else proj.columns.push(id);
 
     await writeKanban(kanban);
-    res.json({ success: true, id, columns: kanban.columns });
+    res.json({ success: true, id, columns: proj.columns });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// API: Delete a column (tasks are moved to backlog)
+// API: Delete a column (tasks are moved to first remaining column)
 app.delete('/api/columns/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const kanban = readKanban();
-    if (!kanban.columns.includes(id)) return res.status(404).json({ error: 'Column not found' });
-    if (kanban.columns.length <= 1) return res.status(400).json({ error: 'Cannot delete the last column' });
+    const projectId = req.query.projectId;
+    const kanban = ensureProjects(readKanban());
+    const projId = projectId || kanban.projects[0]?.id || 'default';
+    const proj = kanban.projects.find(p => p.id === projId);
+    if (!proj) return res.status(404).json({ error: 'Project not found' });
 
-    // Move orphaned tasks to backlog (or first remaining column)
-    const fallback = kanban.columns.find(c => c !== id) || 'backlog';
+    if (!proj.columns.includes(id)) return res.status(404).json({ error: 'Column not found' });
+    if (proj.columns.length <= 1) return res.status(400).json({ error: 'Cannot delete the last column' });
+
+    const fallback = proj.columns.find(c => c !== id) || 'backlog';
     let moved = 0;
     for (const task of kanban.tasks) {
-      if (task.column === id) { task.column = fallback; task.updatedAt = new Date().toISOString(); moved++; }
+      if (task.projectId === projId && task.column === id) {
+        task.column = fallback; task.updatedAt = new Date().toISOString(); moved++;
+      }
     }
 
-    kanban.columns = kanban.columns.filter(c => c !== id);
+    proj.columns = proj.columns.filter(c => c !== id);
     await writeKanban(kanban);
-    res.json({ success: true, columns: kanban.columns, tasksMoved: moved, movedTo: fallback });
+    res.json({ success: true, columns: proj.columns, tasksMoved: moved, movedTo: fallback });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -390,14 +467,17 @@ app.delete('/api/columns/:id', async (req, res) => {
 // API: Create a new task
 app.post('/api/tasks', async (req, res) => {
   try {
-    const { title, description, priority, agent, column } = req.body;
+    const { title, description, priority, agent, column, projectId } = req.body;
     if (!title || !title.trim()) return res.status(400).json({ error: 'Missing title' });
 
-    const kanban = readKanban();
-    const targetColumn = column && kanban.columns.includes(column) ? column : (kanban.columns[0] || 'backlog');
+    const kanban = ensureProjects(readKanban());
+    const projId = projectId || kanban.projects[0]?.id || 'default';
+    const columns = getProjectColumns(kanban, projId);
+    const targetColumn = column && columns.includes(column) ? column : (columns[0] || 'backlog');
 
     const task = {
       id: uuidv4(),
+      projectId: projId,
       title: title.trim(),
       description: description || '',
       column: targetColumn,
@@ -418,6 +498,7 @@ app.post('/api/tasks', async (req, res) => {
     kanban.eventLog.push({
       type: 'MOVE_CARD',
       taskId: task.id,
+      projectId: projId,
       agentName: 'User',
       from: null,
       to: targetColumn,
@@ -445,12 +526,13 @@ app.patch('/api/task/:id', async (req, res) => {
 
     const task = kanban.tasks[taskIndex];
     const { title, description, priority, agent, column } = req.body;
+    const projColumns = getProjectColumns(kanban, task.projectId || 'default');
 
     if (title !== undefined) task.title = title.trim();
     if (description !== undefined) task.description = description;
     if (priority !== undefined) task.priority = priority;
     if (agent !== undefined) task.agent = agent || null;
-    if (column !== undefined && kanban.columns.includes(column)) {
+    if (column !== undefined && projColumns.includes(column)) {
       const fromCol = task.column;
       task.column = column;
       task.manuallyPlaced = true;
@@ -460,6 +542,7 @@ app.patch('/api/task/:id', async (req, res) => {
         kanban.eventLog.push({
           type: 'MOVE_CARD',
           taskId: task.id,
+          projectId: task.projectId || 'default',
           agentName: 'User',
           from: fromCol,
           to: column,
@@ -496,6 +579,7 @@ app.delete('/api/task/:id', async (req, res) => {
     kanban.eventLog.push({
       type: 'DELETE_CARD',
       taskId: task.id,
+      projectId: task.projectId || 'default',
       agentName: 'User',
       reason: `Task deleted: ${task.title}`,
       timestamp: new Date().toISOString()
@@ -514,17 +598,21 @@ app.delete('/api/task/:id', async (req, res) => {
 // API: Reorder columns
 app.put('/api/columns/order', async (req, res) => {
   try {
-    const { columns } = req.body;
+    const { columns, projectId } = req.body;
     if (!Array.isArray(columns)) return res.status(400).json({ error: 'columns must be an array' });
 
-    const kanban = readKanban();
-    if (columns.length !== kanban.columns.length || !columns.every(c => kanban.columns.includes(c))) {
+    const kanban = ensureProjects(readKanban());
+    const projId = projectId || kanban.projects[0]?.id || 'default';
+    const proj = kanban.projects.find(p => p.id === projId);
+    if (!proj) return res.status(404).json({ error: 'Project not found' });
+
+    if (columns.length !== proj.columns.length || !columns.every(c => proj.columns.includes(c))) {
       return res.status(400).json({ error: 'Column set does not match existing columns' });
     }
 
-    kanban.columns = columns;
+    proj.columns = columns;
     await writeKanban(kanban);
-    res.json({ success: true, columns: kanban.columns });
+    res.json({ success: true, columns: proj.columns });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -535,11 +623,12 @@ app.put('/api/columns/order', async (req, res) => {
 
 import { appendMessage as appendChatMessage } from './chat-store.js';
 
-// GET /api/chat - Get last N chat messages
+// GET /api/chat - Get last N chat messages (optionally filtered by projectId)
 app.get('/api/chat', (req, res) => {
   try {
     const limit = parseInt(req.query.limit) || 100;
-    const messages = getChatMessages(limit);
+    const projectId = req.query.projectId || null;
+    const messages = getChatMessages(limit, projectId);
     res.json({ success: true, messages });
   } catch (err) {
     console.error('[API Error]', err);
@@ -550,7 +639,7 @@ app.get('/api/chat', (req, res) => {
 // POST /api/chat - Add a new chat message (WebSocket-style)
 app.post('/api/chat', (req, res) => {
   try {
-    const { agent, message } = req.body;
+    const { agent, message, projectId } = req.body;
     if (!agent || !message) {
       return res.status(400).json({ error: 'Missing agent or message' });
     }
@@ -558,6 +647,7 @@ app.post('/api/chat', (req, res) => {
     const newMessage = appendChatMessage({
       agent,
       message,
+      projectId: projectId || null,
       timestamp: new Date().toISOString()
     });
 

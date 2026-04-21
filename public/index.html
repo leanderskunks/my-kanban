@@ -14,204 +14,7 @@
       overflow: hidden;
       color: #fff;
     }
-    
-    /* Chat Sidebar Styles */
-    .chat-sidebar {
-      position: fixed;
-      top: 48px; /* CRITICAL FIX (2026-04-17): Start below topbar */
-      right: -450px;
-      width: 420px;
-      height: calc(100vh - 48px); /* CRITICAL FIX: Leave room for topbar */
-      background: rgba(15, 23, 42, 0.98);
-      border-left: 1px solid rgba(99, 102, 241, 0.2);
-      z-index: 900;
-      display: flex;
-      flex-direction: column;
-      transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      backdrop-filter: blur(20px);
-    }
-    .chat-sidebar.open {
-      right: 0;
-    }
-    .chat-sidebar-header {
-      padding: 16px 20px;
-      background: rgba(99, 102, 241, 0.1);
-      border-bottom: 1px solid rgba(99, 102, 241, 0.2);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-shrink: 0;
-    }
-    .chat-sidebar-header h3 {
-      font-size: 0.95em;
-      font-weight: 600;
-      color: #a5b4fc;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .chat-sidebar-header h3::before {
-      content: '💬';
-      font-size: 1.2em;
-    }
-    .chat-sidebar-close {
-      background: none;
-      border: none;
-      color: #64748b;
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 1.2em;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s;
-    }
-    .chat-sidebar-close:hover {
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-    }
-    
-    /* Chat interface styles */
-    .chat-container {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      height: calc(100vh - 70px);
-    }
-    .chat-messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px;
-    }
-    .chat-message {
-      margin-bottom: 12px;
-      display: flex;
-      gap: 8px;
-    }
-    .chat-message.system { justify-content: center; }
-    .chat-message-content {
-      max-width: 85%;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 0.9em;
-      line-height: 1.5;
-      word-wrap: break-word;
-    }
-    .chat-message.user .chat-message-content {
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(124, 58, 237, 0.15));
-      border: 1px solid rgba(99, 102, 241, 0.3);
-      color: #e2e8f0;
-    }
-    .chat-message.system .chat-message-content {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #94a3b8;
-      text-align: center;
-      font-size: 0.8em;
-    }
-    .chat-message-time {
-      font-size: 0.7em;
-      color: #64748b;
-      margin-top: 4px;
-      text-align: right;
-    }
-    .chat-input-container {
-      padding: 12px;
-      background: rgba(15, 23, 42, 0.9);
-      border-top: 1px solid rgba(99, 102, 241, 0.2);
-      flex-shrink: 0;
-    }
-    .chat-input-wrapper {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    .chat-input {
-      flex: 1;
-      background: rgba(30, 41, 59, 0.8);
-      border: 1px solid rgba(99, 102, 241, 0.3);
-      border-radius: 20px;
-      color: #e2e8f0;
-      padding: 10px 16px;
-      font-size: 0.9em;
-      outline: none;
-      transition: all 0.2s;
-    }
-    .chat-input:focus {
-      border-color: rgba(99, 102, 241, 0.6);
-      background: rgba(30, 41, 59, 0.95);
-    }
-    .chat-send-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.6), rgba(124, 58, 237, 0.5));
-      border: none;
-      color: #fff;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s;
-      font-size: 1em;
-    }
-    .chat-send-btn:hover {
-      transform: scale(1.05);
-      box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
-    }
-    
-    /* Toggle button in header */
-    .chat-toggle-btn {
-      position: fixed;
-      bottom: 30px;
-      right: 30px;
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #667eea, #764ba2);
-      border: none;
-      color: #fff;
-      cursor: pointer;
-      font-size: 1.5em;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 30px rgba(102, 126, 234, 0.5);
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      z-index: 899;
-    }
-    .chat-toggle-btn:hover {
-      transform: scale(1.1) rotate(-10deg);
-      box-shadow: 0 12px 40px rgba(102, 126, 234, 0.7);
-    }
-    .chat-toggle-btn.open {
-      background: linear-gradient(135deg, #f97316, #ea580c);
-      transform: rotate(-45deg) scale(0.95);
-    }
-    
-    /* Overlay when sidebar is open */
-    .sidebar-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.5);
-      z-index: 898;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
-    }
-    .sidebar-overlay.active {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    
-    /* Main content area */
-    .main-content {
-      padding: 20px;
-      transition: margin-right 0.3s ease;
-    }
-    
+
     header {
       text-align: center;
       margin-bottom: 30px;
@@ -539,6 +342,10 @@
       padding: 20px;
     }
     .modal-overlay.open { display: flex; }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(-8px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
     .modal {
       background: linear-gradient(145deg, #1e293b, #0f172a);
       border: 1px solid rgba(99, 102, 241, 0.3);
@@ -552,92 +359,6 @@
       animation: modalIn 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    /* Dropdown arrow */
-    .project-selector-dropdown::before {
-      content: '';
-      position: absolute;
-      top: -8px;
-      left: 24px;
-      width: 16px;
-      height: 16px;
-      background: rgba(15, 23, 42, 0.98);
-      transform: rotate(45deg) translateY(-50%);
-      border-top: 1px solid rgba(99, 102, 241, 0.2);
-      border-left: 1px solid rgba(99, 102, 241, 0.2);
-      transition: opacity 0.2s;
-    }
-    .project-selector-dropdown:not(.open)::before {
-      opacity: 0;
-    }
-
-    /* Dropdown items */
-    .project-selector-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 16px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      border-radius: 8px;
-      position: relative;
-    }
-    .project-selector-item:hover {
-      background: rgba(255, 255, 255, 0.08);
-    }
-    .project-selector-item.active {
-      background: rgba(99, 102, 241, 0.18);
-      border-left: 3px solid #6366f1;
-      padding-left: 13px;
-    }
-    .project-selector-item .proj-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      transition: transform 0.2s ease;
-    }
-    .project-selector-item:hover .proj-dot {
-      transform: scale(1.2);
-    }
-    .project-selector-item .proj-name {
-      flex: 1;
-      font-size: 0.9em;
-      color: #e2e8f0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .project-selector-item .proj-check {
-      font-size: 1em;
-      opacity: 0;
-      transform: scale(0.5);
-      color: #48bb78;
-      transition: all 0.2s ease;
-    }
-    .project-selector-item.active .proj-check {
-      opacity: 1;
-      transform: scale(1);
-    }
-    .project-selector-item .proj-delete {
-      background: none;
-      border: none;
-      color: #64748b;
-      cursor: pointer;
-      font-size: 1em;
-      padding: 4px 6px;
-      border-radius: 4px;
-      opacity: 0;
-      transform: translateX(5px);
-      transition: all 0.2s ease;
-    }
-    .project-selector-item:hover .proj-delete {
-      opacity: 1;
-      transform: translateX(0);
-    }
-    .project-selector-item .proj-delete:hover {
-      background: rgba(248, 113, 113, 0.15);
-      color: #f87171;
-    }
     .modal-header {
       padding: 24px 24px 16px;
       border-bottom: 1px solid rgba(255,255,255,0.08);
@@ -851,202 +572,6 @@
     .modal-markdown h3 + p strong,
     .modal-markdown h3 ~ p strong { color: #818cf8; margin-right: 4px; }
 
-    /* ============================================ */
-    /* CHAT SIDEBAR STYLES                          */
-    /* ============================================ */
-
-    .sidebar-overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(15, 23, 42, 0.6);
-      opacity: 0;
-      visibility: hidden;
-      transition: all 0.3s ease;
-      z-index: 998;
-    }
-
-    .sidebar-overlay.active {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    .chat-sidebar {
-      position: fixed;
-      top: 48px; /* CRITICAL FIX (2026-04-17): Start below topbar */
-      right: -360px;
-      width: 340px;
-      height: calc(100vh - 48px); /* CRITICAL FIX: Leave room for topbar */
-      background: linear-gradient(180deg, rgba(29, 35, 47, 0.98) 0%, rgba(15, 23, 42, 0.98) 100%);
-      border-left: 1px solid rgba(99, 102, 241, 0.2);
-      backdrop-filter: blur(10px);
-      z-index: 999;
-      transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .chat-sidebar.open {
-      right: 0;
-    }
-
-    .chat-sidebar-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 20px;
-      border-bottom: 1px solid rgba(99, 102, 241, 0.2);
-      flex-shrink: 0;
-    }
-
-    .chat-sidebar-header h3 {
-      color: #e2e8f0;
-      font-size: 16px;
-      font-weight: 600;
-      margin: 0;
-    }
-
-    .chat-sidebar-close {
-      background: transparent;
-      border: none;
-      color: #94a3b8;
-      font-size: 28px;
-      cursor: pointer;
-      line-height: 1;
-      padding: 0;
-      width: 28px;
-      height: 28px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 4px;
-      transition: all 0.2s ease;
-    }
-
-    .chat-sidebar-close:hover {
-      background: rgba(99, 102, 241, 0.1);
-      color: #e2e8f0;
-    }
-
-    .chat-container {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .chat-messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .chat-message {
-      display: flex;
-      align-items: flex-end;
-      max-width: 85%;
-      animation: slideInChat 0.2s ease-out;
-    }
-
-    @keyframes slideInChat {
-      from { opacity: 0; transform: translateY(10px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .chat-message.sent { margin-left: auto; }
-    .chat-message.received { margin-right: auto; }
-
-    .chat-message-bubble {
-      padding: 10px 14px;
-      border-radius: 18px;
-      word-wrap: break-word;
-      line-height: 1.5;
-      font-size: 0.9em;
-    }
-
-    .chat-message.sent .chat-message-bubble {
-      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-      color: white;
-      border-bottom-right-radius: 4px;
-    }
-
-    .chat-message.received .chat-message-bubble {
-      background: rgba(30, 41, 59, 0.8);
-      color: #e2e8f0;
-      border-bottom-left-radius: 4px;
-    }
-
-    .chat-timestamp {
-      font-size: 0.7em;
-      margin-top: 4px;
-      opacity: 0.8;
-      text-align: right;
-    }
-
-    .welcome-message {
-      text-align: center;
-      padding: 40px 20px;
-      color: #64748b;
-    }
-
-    .chat-input-container {
-      padding: 16px;
-      border-top: 1px solid rgba(99, 102, 241, 0.2);
-      background: rgba(30, 41, 59, 0.5);
-      flex-shrink: 0;
-    }
-
-    .chat-input-wrapper {
-      display: flex;
-      gap: 10px;
-      align-items: flex-end;
-    }
-
-    .chat-agent-select {
-      width: 100%;
-      background: rgba(30, 41, 59, 0.8);
-      border: 1px solid rgba(99, 102, 241, 0.3);
-      border-radius: 8px;
-      color: #e2e8f0;
-      padding: 10px 14px;
-      font-size: 0.9em;
-      outline: none;
-      cursor: pointer;
-      transition: border-color 0.2s ease;
-    }
-
-    .chat-agent-select:hover {
-      border-color: rgba(99, 102, 241, 0.5);
-    }
-
-    .chat-agent-select:focus {
-      border-color: #6366f1;
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
-    }
-
-    .chat-input {
-      flex: 1;
-      background: rgba(30, 41, 59, 0.8);
-      border: 1px solid rgba(99, 102, 241, 0.3);
-      border-radius: 20px;
-      color: #e2e8f0;
-      padding: 10px 16px;
-      font-size: 0.9em;
-      outline: none;
-      resize: none;
-      min-height: 44px;
-      max-height: 120px;
-      line-height: 1.5;
-    }
-
-    .chat-input:focus {
-      border-color: #6366f1;
-    }
 
 /* Add task button at column bottom */
     .add-task-btn {
@@ -1189,7 +714,7 @@
     /* ── App layout ───────────────────────────────────────────────────── */
     .app-layout {
       display: flex; height: 100vh; overflow: hidden;
-      padding-top: 48px; /* CRITICAL FIX (2026-04-17): Create space for topbar above all panels */
+      padding-top: 48px;
       box-sizing: border-box;
     }
     .app-sidebar {
@@ -1199,8 +724,7 @@
       display: flex; flex-direction: column;
       transition: width 0.22s ease, min-width 0.22s ease;
       overflow: hidden;
-      height: calc(100vh - 48px); /* CRITICAL FIX (2026-04-17): Leave room for topbar */
-      margin-top: 48px; /* CRITICAL FIX: Push sidebar down below topbar */
+      height: calc(100vh - 48px);
     }
     .app-sidebar.collapsed { width: 52px; min-width: 52px; }
     .app-sidebar.collapsed .tab-label,
@@ -1283,10 +807,12 @@
     /* ── App main ─────────────────────────────────────────────────────── */
     .app-main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
     .app-topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      height: 48px;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 20px; flex-shrink: 0;
+      padding: 0 20px; flex-shrink: 0;
       border-bottom: 1px solid rgba(255,255,255,0.05);
-      background: rgba(10,17,32,0.7);
+      background: rgba(10,17,32,0.85);
     }
 
     /* ── Light Theme Styles ─────────────────────────────────────────────── */
@@ -1534,7 +1060,8 @@
       color: white;
     }
     body.light-theme .btn-modal-save:hover {
-      box
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+    }
 
     /* ── Project selection button ───────────────────────────────*/
     .topbar-title {
@@ -1624,6 +1151,10 @@
       transform: rotate(45deg) translateY(-50%);
       border-top: 1px solid rgba(99, 102, 241, 0.2);
       border-left: 1px solid rgba(99, 102, 241, 0.2);
+      transition: opacity 0.2s;
+    }
+    .project-selector-dropdown:not(.open)::before {
+      opacity: 0;
     }
     /* Dropdown items */
     .project-selector-item {
@@ -1873,33 +1404,39 @@
 
     /* ─── Chat Panel ─────────────────────────────────────────────────── */
     .chat-panel-wrapper {
-      display: flex !important;
-      align-items: stretch !important;
-      position: fixed !important; /* FIXED (2026-04-21): Absolute positioning to escape flex container */
-      right: 0 !important; top: 48px !important; bottom: 0 !important; /* Anchor below topbar, full height */
-      width: 600px !important; /* FIXED (2026-04-21): Constrain width to prevent blocking kanban board */
-      max-width: calc(100vw - 800px) !important; /* Ensure enough space for kanban board on left */
-      transition: none;
-      z-index: 999 !important; /* Above content but below dropdowns (z=1500) */
+      display: flex;
+      align-items: stretch;
+      width: 320px;
+      min-width: 240px;
+      flex-shrink: 0;
+      position: relative;
+      transition: width 0.22s ease;
+    }
+    .chat-panel-wrapper.collapsed {
+      width: 44px;
+      min-width: 44px;
     }
     .chat-panel-resize-handle {
-      position: absolute; left: -6px; top: 0; bottom: 0;
-      width: 12px; cursor: ew-resize;
+      position: absolute; left: -4px; top: 0; bottom: 0;
+      width: 8px; cursor: ew-resize;
       z-index: 10;
       background: linear-gradient(to right, rgba(99,102,241,0.2), transparent);
+      border-radius: 4px 0 0 4px;
     }
     .chat-panel-resize-handle:hover,
     .chat-panel-resize-handle.resizing {
-      background: linear-gradient(to right, rgba(99,102,241,0.5), rgba(99,102,241,0.1));
+      background: linear-gradient(to right, rgba(99,102,241,0.6), rgba(99,102,241,0.1));
     }
     .chat-panel {
-      width: 300px; min-width: 180px; max-width: 600px;
+      flex: 1;
+      min-width: 0;
       background: rgba(10,17,32,0.98);
       border-left: 1px solid rgba(99,102,241,0.15);
-      display: flex; flex-direction: column; 
-      height: 100%; /* Full viewport height below topbar */
+      display: flex; flex-direction: column;
+      height: 100%;
+      overflow: hidden;
     }
-    .chat-panel.collapsed { width: 44px !important; min-width: 44px !important; flex-shrink: 0; }
+    .chat-panel.collapsed { overflow: hidden; }
     .chat-panel.collapsed .chat-panel-body,
     .chat-panel.collapsed .chat-panel-header-title { display: none; }
     .chat-panel.collapsed .chat-panel-collapsed-label { display: flex; }
@@ -2031,6 +1568,14 @@
     }
     .chat-textarea:focus { border-color: rgba(99,102,241,0.45); }
     .chat-textarea::placeholder { color: #475569; }
+    .chat-send-btn {
+      width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(99,102,241,0.6), rgba(124,58,237,0.5));
+      border: none; color: #fff; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s; font-size: 0.9em;
+    }
+    .chat-send-btn:hover { transform: scale(1.08); box-shadow: 0 0 16px rgba(99,102,241,0.5); }
     .chat-panel .chat-send-btn { width: 34px; height: 34px; font-size: 0.85em; }
     .chat-input-hint { font-size: 0.65em; color: #334155; margin-top: 4px; text-align: center; }
     .chat-day-divider { text-align: center; font-size: 0.68em; color: #475569; margin: 4px 0; }
@@ -2163,7 +1708,7 @@
     </div><!-- /.app-main -->
 
     <!-- ─── Chat Panel — permanent, per-project agent communication ─── -->
-    <div class="chat-panel-wrapper" id="chatPanelWrapper" style="position: fixed !important; right: 0 !important; top: 48px !important; bottom: 0 !important; width: 600px !important; max-width: calc(100vw - 800px) !important; z-index: 999 !important;"><!-- INLINE FIX (2026-04-21): Force fixed position and constrained width to prevent blocking kanban board -->
+    <div class="chat-panel-wrapper" id="chatPanelWrapper">
       <div class="chat-panel-resize-handle" id="chatPanelResizeHandle"></div>
       <div class="chat-panel" id="chatPanel">
       <div class="chat-panel-header">
@@ -2799,8 +2344,10 @@ function openProjectSelector() {
 
     function toggleChatPanel() {
       chatPanelCollapsed = !chatPanelCollapsed;
-      const panel = document.getElementById('chatPanel');
-      if (panel) panel.classList.toggle('collapsed', chatPanelCollapsed);
+      const panel   = document.getElementById('chatPanel');
+      const wrapper = document.getElementById('chatPanelWrapper');
+      if (panel)   panel.classList.toggle('collapsed', chatPanelCollapsed);
+      if (wrapper) wrapper.classList.toggle('collapsed', chatPanelCollapsed);
     }
 
     function highlightMentions(text) {
@@ -3018,25 +2565,25 @@ function openProjectSelector() {
       const chatPanelWrapper = document.getElementById('chatPanelWrapper');
       const chatPanel = document.getElementById('chatPanel');
       
-      if (panelResizeHandle && chatPanelWrapper && chatPanel) {
+      if (panelResizeHandle && chatPanelWrapper) {
         let startX, startWidth;
-        
+
         panelResizeHandle.addEventListener('mousedown', (e) => {
           isResizingChatPanel = true;
           startX = e.clientX;
-          startWidth = chatPanel.getBoundingClientRect().width;
+          startWidth = chatPanelWrapper.getBoundingClientRect().width;
           panelResizeHandle.classList.add('resizing');
           document.body.style.cursor = 'ew-resize';
           e.preventDefault();
         });
-        
+
         document.addEventListener('mousemove', (e) => {
           if (!isResizingChatPanel) return;
-          const delta = startX - e.clientX; // positive when dragging left
-          let newWidth = Math.max(180, Math.min(600, startWidth + delta));
-          chatPanel.style.width = newWidth + 'px';
+          const delta = startX - e.clientX;
+          const newWidth = Math.max(240, Math.min(600, startWidth + delta));
+          chatPanelWrapper.style.width = newWidth + 'px';
         });
-        
+
         document.addEventListener('mouseup', () => {
           if (isResizingChatPanel) {
             isResizingChatPanel = false;

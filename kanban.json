@@ -28,7 +28,8 @@
    "artifacts": [],
    "createdAt": "2026-04-10T10:16:37.735Z",
    "updatedAt": "2026-04-10T13:28:20.648Z",
-   "manuallyPlaced": true
+   "manuallyPlaced": true,
+   "projectId": "default"
   },
   {
    "id": "d984b9b8-b1c4-4915-a901-05c110fc276e",
@@ -44,7 +45,8 @@
    "artifacts": [],
    "createdAt": "2026-04-10T12:18:49.922Z",
    "updatedAt": "2026-04-10T15:37:00.593Z",
-   "manuallyPlaced": true
+   "manuallyPlaced": true,
+   "projectId": "default"
   },
   {
    "id": "012bd278-eaa0-4ac2-bd86-fb1685708617",
@@ -60,7 +62,8 @@
    "artifacts": [],
    "createdAt": "2026-04-10T12:18:57.608Z",
    "updatedAt": "2026-04-10T13:58:23.118Z",
-   "manuallyPlaced": true
+   "manuallyPlaced": true,
+   "projectId": "default"
   },
   {
    "id": "a1fdfc00-5d3c-4446-b180-daf18f47fa02",
@@ -76,7 +79,8 @@
    "artifacts": [],
    "createdAt": "2026-04-10T12:19:04.592Z",
    "updatedAt": "2026-04-10T13:35:53.316Z",
-   "manuallyPlaced": true
+   "manuallyPlaced": true,
+   "projectId": "default"
   },
   {
    "id": "a1c70797-1d92-4bba-b530-2ddae63cb373",
@@ -92,7 +96,8 @@
    "artifacts": [],
    "createdAt": "2026-04-10T12:19:11.798Z",
    "updatedAt": "2026-04-10T13:36:25.893Z",
-   "manuallyPlaced": true
+   "manuallyPlaced": true,
+   "projectId": "default"
   },
   {
    "id": "299d36cd-3dd2-456f-b796-4177ac616429",
@@ -108,28 +113,28 @@
    "artifacts": [],
    "createdAt": "2026-04-10T15:41:21.505Z",
    "updatedAt": "2026-04-10T16:53:30.421Z",
+   "manuallyPlaced": true,
+   "projectId": "default"
+  },
+  {
+   "id": "e3cc6a05-c925-4853-ab54-eca291c19940",
+   "projectId": "a15dd70c-536f-48d8-88ce-bd5f5ad35dbb",
+   "title": "hi",
+   "description": "",
+   "column": "in_progress",
+   "agent": null,
+   "priority": "medium",
+   "dependencies": [],
+   "step": 0,
+   "totalSteps": 0,
+   "blockerType": null,
+   "artifacts": [],
+   "createdAt": "2026-04-21T08:46:57.087Z",
+   "updatedAt": "2026-04-21T09:01:30.762Z",
    "manuallyPlaced": true
   }
  ],
  "eventLog": [
-  {
-   "type": "MOVE_CARD",
-   "taskId": "c7d938d6-f3cf-4a5b-84d5-90edf43cdb31",
-   "agentName": "User",
-   "from": "review",
-   "to": "assigned",
-   "reason": "Manually moved from review to assigned",
-   "timestamp": "2026-04-08T09:25:44.613Z"
-  },
-  {
-   "type": "MOVE_CARD",
-   "taskId": "9fa952bc-3c6c-433d-9eca-28a23ba7a510",
-   "agentName": "User",
-   "from": "assigned",
-   "to": "backlog",
-   "reason": "Manually moved from assigned to backlog",
-   "timestamp": "2026-04-10T05:30:18.222Z"
-  },
   {
    "type": "MOVE_CARD",
    "taskId": "9fa952bc-3c6c-433d-9eca-28a23ba7a510",
@@ -553,6 +558,63 @@
    "to": "in_progress",
    "reason": "Manually moved from sprint to in_progress",
    "timestamp": "2026-04-10T15:49:21.195Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "e3cc6a05-c925-4853-ab54-eca291c19940",
+   "agentName": "User",
+   "from": null,
+   "to": "backlog",
+   "reason": "Task created: hi",
+   "timestamp": "2026-04-21T08:46:57.087Z"
+  },
+  {
+   "type": "MOVE_CARD",
+   "taskId": "e3cc6a05-c925-4853-ab54-eca291c19940",
+   "projectId": "a15dd70c-536f-48d8-88ce-bd5f5ad35dbb",
+   "agentName": "User",
+   "from": "backlog",
+   "to": "in_progress",
+   "reason": "Manually moved from backlog to in_progress",
+   "timestamp": "2026-04-21T09:01:30.762Z"
+  }
+ ],
+ "projects": [
+  {
+   "id": "default",
+   "name": "My Board",
+   "color": "#667eea",
+   "columns": [
+    "backlog",
+    "design",
+    "sprint",
+    "in_progress",
+    "blocked",
+    "review",
+    "done"
+   ]
+  },
+  {
+   "id": "92a38569-bab8-4e9c-83d9-86197d0910bf",
+   "name": "test",
+   "color": "#667eea",
+   "columns": [
+    "backlog",
+    "in_progress",
+    "review",
+    "done"
+   ]
+  },
+  {
+   "id": "a15dd70c-536f-48d8-88ce-bd5f5ad35dbb",
+   "name": "estetstse",
+   "color": "#667eea",
+   "columns": [
+    "backlog",
+    "in_progress",
+    "review",
+    "done"
+   ]
   }
  ]
 }
